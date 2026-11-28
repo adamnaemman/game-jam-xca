@@ -19,6 +19,7 @@
       <div id="sub">Sasaran <b id="tgt">12</b> mata · Pusingan <b id="rnd">1</b> · Giliran: <b id="turn">-</b></div>
     </div>
     <div class="score" id="scoreP2"><span class="who">LAWAN</span><b id="s1">0</b></div>
+    <button id="btnPause" class="icon hidden" title="Jeda (P / Esc)" aria-label="Jeda">⏸</button>
     <button id="btnMute" class="icon" title="Bunyi (M)" aria-label="Mute">🔊</button>
   </header>
 
@@ -54,6 +55,15 @@
           <li><b>Sah</b> — +1 mata dan anda terus bermain. Bila ceper habis, pusingan baru bermula dengan timbang semula.</li>
         </ol>
         <button id="btnHowClose" class="big">Faham</button>
+      </div>
+    </div>
+
+    <div id="pause" class="overlay hidden">
+      <div class="panel">
+        <h2>Jeda</h2>
+        <button id="btnResume" class="big">Sambung</button>
+        <button id="btnRestart" class="big">Mula Semula</button>
+        <button id="btnPauseMenu" class="big">Menu Utama</button>
       </div>
     </div>
 

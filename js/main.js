@@ -27,13 +27,24 @@ function goMenu() {
   setState('MENU', 'CEPER', 'Permainan tradisional Melayu');
 }
 
+function canPause() { return G.state !== 'MENU' && G.state !== 'GAMEOVER'; }
+
+function setPaused(p) {
+  if (p && !canPause()) return;
+  G.paused = p;
+  G.keys = {}; G.dragging = false; // tiada kekunci tersangkut
+  $('pause').classList.toggle('hidden', !p);
+}
+
 function humanFire() {
+  if (G.paused) return;
   if (G.state === 'WEIGH' && G.w && G.w.who === 0) weighPress();
   else if (G.state === 'AIM' && G.turn === 0) fire();
 }
 
 cv.addEventListener('pointerdown', e => {
   SFX.unlock();
+  if (G.paused) return;
   const p = toCanvas(e); G.mouse = p;
   if (G.state === 'WEIGH') { humanFire(); return; }
   if (G.turn !== 0) return;
@@ -54,6 +65,7 @@ function aimAt(p) {
 }
 
 cv.addEventListener('pointermove', e => {
+  if (G.paused) return;
   const p = toCanvas(e); G.mouse = p;
   if (G.state !== 'AIM' || G.turn !== 0) return;
   if (G.dragging && G.hand) {
@@ -68,8 +80,13 @@ cv.addEventListener('pointermove', e => {
 window.addEventListener('keydown', e => {
   SFX.unlock();
   if (e.code === 'KeyM') { toggleMute(); return; }
-  if (e.code === 'Escape') { $('howto').classList.add('hidden'); return; }
+  if (e.code === 'Escape' && !$('howto').classList.contains('hidden')) { $('howto').classList.add('hidden'); return; }
   if (!$('howto').classList.contains('hidden')) return;
+  if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) {
+    if (G.paused) setPaused(false); else if (canPause()) setPaused(true);
+    return;
+  }
+  if (G.paused) { if (e.code === 'Space') e.preventDefault(); return; }
   if (e.code === 'Space') {
     e.preventDefault();
     if (G.state === 'MENU') startMatch(); else if (G.state === 'GAMEOVER') startMatch(); else humanFire();
@@ -96,6 +113,10 @@ function toggleMute() {
   $('btnMute').textContent = m ? '🔇' : '🔊';
 }
 $('btnMute').addEventListener('click', toggleMute);
+$('btnPause').addEventListener('click', () => { $('btnPause').blur(); setPaused(true); });
+$('btnResume').addEventListener('click', () => setPaused(false));
+$('btnRestart').addEventListener('click', startMatch);
+$('btnPauseMenu').addEventListener('click', goMenu);
 $('btnStart').addEventListener('click', startMatch);
 $('btnAgain').addEventListener('click', startMatch);
 $('btnMenu').addEventListener('click', goMenu);
@@ -106,6 +127,7 @@ $('btnHowClose').addEventListener('click', () => $('howto').classList.add('hidde
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (G.paused) { R.draw(ctx); requestAnimationFrame(frame); return; } // `last` sentiasa dikemas kini => tiada lonjakan dt
   G.t += dt; G.stateT += dt;
 
   // pemasa
