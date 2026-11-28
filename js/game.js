@@ -10,7 +10,7 @@ const G = {
   score: [0, 0], goal: 12, round: 1, turn: 0,
   w: null, bulletId: 0, targetId: 0, clusters: [], ovl: null, gate: null,
   hand: null, handWarn: false, angle: -Math.PI / 2, power: 0.5,
-  flight: null, mouse: { x: 450, y: 300 }, keys: {}, dragging: false
+  flight: null, mouse: { x: 450, y: 300 }, keys: {}, dragging: false, paused: false
 };
 
 // penjadual berasaskan masa permainan (dibersihkan bila reset => tiada pemasa tertinggal)
@@ -23,6 +23,8 @@ function setState(s, phase, hint) {
   $('menu').classList.toggle('hidden', s !== 'MENU');
   $('gameover').classList.toggle('hidden', s !== 'GAMEOVER');
   $('controls').classList.toggle('hidden', s === 'MENU' || s === 'GAMEOVER');
+  $('btnPause').classList.toggle('hidden', s === 'MENU' || s === 'GAMEOVER');
+  if (s === 'MENU' || s === 'GAMEOVER') { G.paused = false; $('pause').classList.add('hidden'); }
   updateHud();
   if (typeof fitCanvas === 'function') fitCanvas();
 }
@@ -56,6 +58,7 @@ function resetMatch() {
   G.phys.clear(); G.gate = null; G.hand = null; G.ovl = null; G.flight = null; G.w = null;
   G.bulletId = 0; G.targetId = 0; G.clusters = []; G.dragging = false; G.shake = 0;
   $('toast').className = 'hidden';
+  G.paused = false; G.keys = {}; $('pause').classList.add('hidden');
 }
 
 function checkWin() {

@@ -29,6 +29,8 @@ kbd{background:#0008;border:1px solid var(--emas);border-radius:4px;padding:0 5p
 .panel h2{margin:0 0 8px;color:var(--emas)}
 .tag{margin:2px 0 8px;font-style:italic}
 .targets{margin:12px 0}.targets label{margin:0 8px;cursor:pointer}
+#pause .panel{display:flex;flex-direction:column;gap:6px;min-width:240px}
+#pause .panel button{margin:2px 0}
 .hidden{display:none!important}
 #toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;background:#000b;border:2px solid var(--emas);border-radius:14px;padding:10px 22px;font-size:20px;font-weight:bold;text-align:center;animation:pop .25s ease-out}
 #toast.garip{font-size:44px;color:#ff5a4a;border-color:#ff5a4a;letter-spacing:4px}
