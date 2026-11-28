@@ -36,11 +36,13 @@ cv.addEventListener('pointerdown', e => {
   SFX.unlock();
   const p = toCanvas(e); G.mouse = p;
   if (G.state === 'WEIGH') { humanFire(); return; }
-  if (G.turn !== 0) return;
-  if (G.state === 'PICK') {
+  if (humanCanPick()) {
     const hit = G.phys.pieces.find(q => Math.hypot(q.x - p.x, q.y - p.y) < q.r + 8);
-    if (hit) choosePeluru(hit.id);
-  } else if (G.state === 'OVERLAP') pressAt(p.x, p.y);
+    if (hit) humanChoose(hit.id);
+    return;
+  }
+  if (G.turn !== 0) return;
+  if (G.state === 'OVERLAP') pressAt(p.x, p.y);
   else if (G.state === 'AIM' && G.hand) {
     if (Math.hypot(p.x - G.hand.x, p.y - G.hand.y) < G.hand.r + 12) {
       G.dragging = true; try { cv.setPointerCapture(e.pointerId); } catch (_) { }
@@ -76,7 +78,7 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { G.keys[e.code] = true; e.preventDefault(); }
-  if (/^Digit[1-5]$/.test(e.code) && G.state === 'PICK' && G.turn === 0) choosePeluru(parseInt(e.code.slice(5), 10));
+  if (/^Digit[1-5]$/.test(e.code)) humanChoose(parseInt(e.code.slice(5), 10));
 });
 window.addEventListener('keyup', e => { G.keys[e.code] = false; });
 window.addEventListener('blur', () => { G.keys = {}; G.dragging = false; });

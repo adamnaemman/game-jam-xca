@@ -145,15 +145,20 @@ const R = {
     for (const p of P) {
       let glow = null;
       if (p.id === G.bulletId) glow = '#ffd24a';
-      else if (p.id === G.targetId && st !== 'PICK' ? true : p.id === G.targetId) glow = '#ff4a3a';
+      else if (p.id === G.targetId) glow = '#ff4a3a';
       if (G.gate && G.gate.pillars.indexOf(p.id) >= 0) glow = '#8dff9a';
       this.cap(c, p.x, p.y, p.r, p.id, glow);
-      if (st === 'PICK' && G.turn === 0 && Math.hypot(G.mouse.x - p.x, G.mouse.y - p.y) < p.r + 6) {
-        c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(p.x, p.y, p.r + 6, 0, 6.283); c.stroke();
+      if (humanCanPick() && Math.hypot(G.mouse.x - p.x, G.mouse.y - p.y) < p.r + 6 && p.id !== G.bulletId) {
+        c.strokeStyle = st === 'DISCARD' ? '#ff7a6a' : '#fff'; c.lineWidth = 3;
+        c.beginPath(); c.arc(p.x, p.y, p.r + 6, 0, 6.283); c.stroke();
+      }
+      if (st === 'DISCARD') { // semua ceper boleh dibuang: kerlipan lembut
+        c.strokeStyle = 'rgba(255,122,106,' + (0.35 + 0.25 * Math.sin(G.t * 6)) + ')'; c.lineWidth = 2;
+        c.beginPath(); c.arc(p.x, p.y, p.r + 5, 0, 6.283); c.stroke();
       }
     }
-    if (bullet && st !== 'PICK') this.text(c, 'PELURU', bullet.x, bullet.y - bullet.r - 12, 12, '#ffd24a');
-    if (target && st !== 'RESOLVE') {
+    if (bullet) this.text(c, 'PELURU', bullet.x, bullet.y - bullet.r - 12, 12, '#ffd24a');
+    if (target && st !== 'RESOLVE' && st !== 'PICK') {
       const pulse = 1 + 0.12 * Math.sin(G.t * 8);
       c.strokeStyle = '#ff4a3a'; c.lineWidth = 3;
       c.beginPath(); c.arc(target.x, target.y, (target.r + 8) * pulse, 0, 6.283); c.stroke();
@@ -170,6 +175,8 @@ const R = {
         c.beginPath(); c.moveTo(G.mouse.x - 10, G.mouse.y); c.lineTo(G.mouse.x + 10, G.mouse.y); c.moveTo(G.mouse.x, G.mouse.y - 10); c.lineTo(G.mouse.x, G.mouse.y + 10); c.stroke();
       }
     }
+    if (st === 'DISCARD') this.text(c, G.turn === 0 ? 'BUANG 1 CEPER — klik satu' : 'Lawan membuang 1 ceper...', 450, 50, 18, '#ff7a6a');
+    if (st === 'TARGET') this.text(c, G.targetId ? 'SASARAN DIPILIH' : (G.turn === 1 ? 'PILIH SASARAN untuk lawan — klik satu' : 'Lawan memilih Sasaran...'), 450, 50, 18, '#ff7a6a');
     // anak panah arah + bar kuasa
     if (st === 'AIM' && bullet) {
       const sp = speedFor(G.power), len = Math.max(30, sp / CONFIG.FRICTION);
