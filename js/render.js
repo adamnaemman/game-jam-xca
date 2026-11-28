@@ -1,0 +1,194 @@
+// Pelukisan: papan kayu jati, Tikar Mengkuang, ceper, tangan penghadang, anak panah, bar kuasa
+const R = {
+  board: null,
+
+  buildBoard() {
+    const W = CONFIG.W, H = CONFIG.H, B = CONFIG.BOUNDS;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const c = cv.getContext('2d');
+    // papan kayu jati
+    c.fillStyle = '#4a2a14'; c.fillRect(0, 0, W, H);
+    for (let x = 0; x < W; x += 60) {
+      c.fillStyle = (x / 60) % 2 ? '#55311a' : '#43260f'; c.fillRect(x, 0, 60, H);
+      c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(x, 0, 2, H);
+    }
+    c.strokeStyle = 'rgba(0,0,0,.14)';
+    for (let i = 0; i < 140; i++) {
+      const x = Math.random() * W, y = Math.random() * H;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + 40 + Math.random() * 60, y + Math.random() * 3 - 1.5); c.stroke();
+    }
+    // corak songket emas
+    c.fillStyle = 'rgba(230,184,74,.8)';
+    const dia = (x, y) => { c.beginPath(); c.moveTo(x, y - 7); c.lineTo(x + 7, y); c.lineTo(x, y + 7); c.lineTo(x - 7, y); c.closePath(); c.fill(); };
+    for (let x = B.x0; x <= B.x1; x += 38) { dia(x, 36); dia(x, H - 36); }
+    for (let y = B.y0; y <= B.y1; y += 38) { dia(34, y); dia(W - 34, y); }
+    // Tikar Mengkuang
+    c.save();
+    c.beginPath(); c.rect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0); c.clip();
+    const g = 16;
+    for (let gy = B.y0; gy < B.y1; gy += g) {
+      for (let gx = B.x0; gx < B.x1; gx += g) {
+        const a = ((gx - B.x0) / g + (gy - B.y0) / g) % 2 === 0;
+        c.fillStyle = a ? '#d9b269' : '#c99d52';
+        c.fillRect(gx, gy, g, g);
+        c.strokeStyle = a ? 'rgba(120,80,20,.35)' : 'rgba(255,230,160,.3)';
+        c.beginPath();
+        if (a) { c.moveTo(gx, gy + g / 2); c.lineTo(gx + g, gy + g / 2); } else { c.moveTo(gx + g / 2, gy); c.lineTo(gx + g / 2, gy + g); }
+        c.stroke();
+      }
+    }
+    c.restore();
+    c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = 10; c.strokeRect(B.x0 + 5, B.y0 + 5, B.x1 - B.x0 - 10, B.y1 - B.y0 - 10);
+    c.strokeStyle = '#e6b84a'; c.lineWidth = 4; c.strokeRect(B.x0 - 2, B.y0 - 2, B.x1 - B.x0 + 4, B.y1 - B.y0 + 4);
+    this.board = cv;
+  },
+
+  cap(c, x, y, r, label, glow) {
+    c.save(); c.translate(x, y);
+    if (glow) { c.shadowColor = glow; c.shadowBlur = 18; }
+    c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(3, 5, r, r * 0.9, 0, 0, 6.283); c.fill();
+    c.shadowBlur = glow ? 18 : 0;
+    c.beginPath();
+    const n = 14;
+    for (let i = 0; i < n * 2; i++) {
+      const a = (i / (n * 2)) * 6.283, rr = i % 2 ? r - 3 : r;
+      c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    c.closePath();
+    const gr = c.createRadialGradient(-r * 0.3, -r * 0.3, 2, 0, 0, r);
+    gr.addColorStop(0, '#e8ebee'); gr.addColorStop(1, '#8e959b');
+    c.fillStyle = gr; c.fill();
+    c.shadowBlur = 0;
+    const g2 = c.createRadialGradient(-r * 0.2, -r * 0.2, 2, 0, 0, r - 6);
+    g2.addColorStop(0, '#8a3a1c'); g2.addColorStop(1, '#3d140a');
+    c.fillStyle = g2; c.beginPath(); c.arc(0, 0, r - 6, 0, 6.283); c.fill();
+    c.fillStyle = '#ffd36a'; c.font = 'bold ' + Math.round(r * 0.9) + 'px Verdana'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(label, 0, 1);
+    c.restore();
+  },
+
+  text(c, s, x, y, size, col, align) {
+    c.font = 'bold ' + size + 'px "Trebuchet MS",Verdana,sans-serif';
+    c.textAlign = align || 'center'; c.textBaseline = 'middle';
+    c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.7)'; c.strokeText(s, x, y);
+    c.fillStyle = col || '#fff3d6'; c.fillText(s, x, y);
+  },
+
+  draw(c) {
+    const W = CONFIG.W, H = CONFIG.H;
+    if (!this.board) this.buildBoard();
+    c.save();
+    if (G.shake > 0) c.translate((Math.random() - 0.5) * G.shake * 22, (Math.random() - 0.5) * G.shake * 22);
+    c.drawImage(this.board, 0, 0);
+    const st = G.state;
+    if (st === 'MENU') {
+      [[240, 200, 1], [650, 170, 2], [420, 380, 3], [640, 420, 4], [230, 440, 5]].forEach(a => this.cap(c, a[0], a[1], CONFIG.R * 1.3, a[2]));
+    } else if (st === 'WEIGH') this.drawWeigh(c);
+    else this.drawTable(c);
+    for (const p of G.particles) {
+      c.globalAlpha = Math.max(0, p.life / p.max); c.fillStyle = p.col;
+      c.beginPath(); c.arc(p.x, p.y, 3, 0, 6.283); c.fill();
+    }
+    c.globalAlpha = 1;
+    c.restore();
+  },
+
+  drawWeigh(c) {
+    const w = G.w; if (!w) return;
+    this.text(c, 'TIMBANG CEPER', 450, 100, 26, '#e6b84a');
+    // tapak tangan
+    c.fillStyle = '#e0a878'; c.beginPath(); c.ellipse(450, 235, 120, 72, 0, 0, 6.283); c.fill();
+    c.fillStyle = 'rgba(0,0,0,.12)'; c.beginPath(); c.ellipse(450, 245, 100, 52, 0, 0, 6.283); c.fill();
+    const res = w.res[w.who];
+    const off = w.stage === 'result' || w.stage === 'ai' && res !== null ? (res === 0 ? 120 : res === 1 ? -26 : 0) : 0;
+    for (let i = 0; i < 5; i++) {
+      const bob = res === 1 ? Math.sin(G.t * 8 + i) * 4 : 0;
+      this.cap(c, 390 + i * 30, 215 + (i % 2) * 22 + off + bob, CONFIG.R * 0.8, i + 1);
+    }
+    // bar
+    const x0 = 200, bw = 500, y = 400;
+    c.fillStyle = '#2a1608'; c.fillRect(x0 - 4, y - 4, bw + 8, 36);
+    c.fillStyle = '#7a3a2a'; c.fillRect(x0, y, bw, 28);
+    c.fillStyle = '#2f8a3a'; c.fillRect(x0 + bw * (0.5 - 0.17), y, bw * 0.34, 28);
+    c.fillStyle = '#e6b84a'; c.fillRect(x0 + bw * (0.5 - 0.06), y, bw * 0.12, 28);
+    const mx = x0 + bw * w.pos;
+    c.fillStyle = '#fff'; c.fillRect(mx - 3, y - 12, 6, 52);
+    this.text(c, 'Emas = Lekat (2)   Hijau = Sambut (1)   Merah = Jatuh (0)', 450, 450, 14);
+    this.text(c, 'ANDA: ' + (w.res[0] === null ? '-' : w.res[0]) + '     LAWAN: ' + (w.res[1] === null ? '-' : w.res[1]), 450, 490, 22, '#e6b84a');
+    if (w.msg) this.text(c, w.msg, 450, 345, 20, '#8dff9a');
+  },
+
+  drawTable(c) {
+    const P = G.phys.pieces, st = G.state, B = CONFIG.BOUNDS;
+    const bullet = G.phys.get(G.bulletId), target = G.phys.get(G.targetId);
+    const show = st === 'AIM' || st === 'FLIGHT' || st === 'RESOLVE';
+    // celah jamban
+    if (G.gate) {
+      const a = G.phys.get(G.gate.pillars[0]), b = G.phys.get(G.gate.pillars[1]);
+      if (a && b) {
+        c.setLineDash([8, 6]); c.strokeStyle = '#8dff9a'; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); c.setLineDash([]);
+        this.text(c, 'CELAH', (a.x + b.x) / 2, (a.y + b.y) / 2 - 12, 14, '#8dff9a');
+      }
+    }
+    // bayang ruang kosong sasaran + tangan
+    if (G.hand && (st === 'AIM' || st === 'FLIGHT')) {
+      const h = G.hand;
+      c.fillStyle = G.handWarn ? 'rgba(255,60,40,.35)' : 'rgba(255,220,170,.35)';
+      c.strokeStyle = G.handWarn ? '#ff5a4a' : '#e6b84a'; c.lineWidth = 3;
+      c.beginPath(); c.arc(h.x, h.y, h.r, 0, 6.283); c.fill(); c.stroke();
+      c.font = '38px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000';
+      c.fillText('✋', h.x, h.y + 2);
+      if (G.handWarn) this.text(c, 'TERLALU HAMPIR!', h.x, h.y - h.r - 10, 13, '#ff5a4a');
+    }
+    for (const p of P) {
+      let glow = null;
+      if (p.id === G.bulletId) glow = '#ffd24a';
+      else if (p.id === G.targetId && st !== 'PICK' ? true : p.id === G.targetId) glow = '#ff4a3a';
+      if (G.gate && G.gate.pillars.indexOf(p.id) >= 0) glow = '#8dff9a';
+      this.cap(c, p.x, p.y, p.r, p.id, glow);
+      if (st === 'PICK' && G.turn === 0 && Math.hypot(G.mouse.x - p.x, G.mouse.y - p.y) < p.r + 6) {
+        c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(p.x, p.y, p.r + 6, 0, 6.283); c.stroke();
+      }
+    }
+    if (bullet && st !== 'PICK') this.text(c, 'PELURU', bullet.x, bullet.y - bullet.r - 12, 12, '#ffd24a');
+    if (target && st !== 'RESOLVE') {
+      const pulse = 1 + 0.12 * Math.sin(G.t * 8);
+      c.strokeStyle = '#ff4a3a'; c.lineWidth = 3;
+      c.beginPath(); c.arc(target.x, target.y, (target.r + 8) * pulse, 0, 6.283); c.stroke();
+      this.text(c, 'SASARAN', target.x, target.y - target.r - 14, 12, '#ff7a6a');
+    }
+    // petunjuk tindihan
+    if (st === 'OVERLAP' && G.ovl) {
+      const o = G.ovl, pulse = 1 + 0.1 * Math.sin(G.t * 7);
+      c.strokeStyle = '#8dff9a'; c.lineWidth = 3; c.setLineDash([6, 6]);
+      c.beginPath(); c.arc(o.cx, o.cy, (o.rad + 22) * pulse, 0, 6.283); c.stroke(); c.setLineDash([]);
+      this.text(c, o.name.toUpperCase(), o.cx, o.cy - o.rad - 44, 20, '#8dff9a');
+      if (G.turn === 0) {
+        c.strokeStyle = '#fff'; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(G.mouse.x - 10, G.mouse.y); c.lineTo(G.mouse.x + 10, G.mouse.y); c.moveTo(G.mouse.x, G.mouse.y - 10); c.lineTo(G.mouse.x, G.mouse.y + 10); c.stroke();
+      }
+    }
+    // anak panah arah + bar kuasa
+    if (st === 'AIM' && bullet) {
+      const sp = speedFor(G.power), len = Math.max(30, sp / CONFIG.FRICTION);
+      const ca = Math.cos(G.angle), sa = Math.sin(G.angle);
+      c.setLineDash([4, 8]); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(bullet.x, bullet.y); c.lineTo(bullet.x + ca * 900, bullet.y + sa * 900); c.stroke(); c.setLineDash([]);
+      const ex = bullet.x + ca * len, ey = bullet.y + sa * len;
+      c.strokeStyle = '#ffd24a'; c.fillStyle = '#ffd24a'; c.lineWidth = 6;
+      c.beginPath(); c.moveTo(bullet.x + ca * bullet.r, bullet.y + sa * bullet.r); c.lineTo(ex, ey); c.stroke();
+      c.beginPath(); c.moveTo(ex + ca * 16, ey + sa * 16); c.lineTo(ex - sa * 10, ey + ca * 10); c.lineTo(ex + sa * 10, ey - ca * 10); c.closePath(); c.fill();
+      // bar kuasa
+      const bx = 250, by = 548, bw = 400;
+      c.fillStyle = '#2a1608'; c.fillRect(bx - 4, by - 4, bw + 8, 26);
+      const gr = c.createLinearGradient(bx, 0, bx + bw, 0);
+      gr.addColorStop(0, '#4fbf5a'); gr.addColorStop(0.6, '#e6c84a'); gr.addColorStop(1, '#e64a3a');
+      c.fillStyle = gr; c.fillRect(bx, by, bw * G.power, 18);
+      c.fillStyle = '#fff'; c.fillRect(bx + bw * G.power - 2, by - 6, 4, 30);
+      this.text(c, 'KUASA', bx - 36, by + 10, 13, '#e6b84a');
+      this.text(c, G.turn === 0 ? 'SPACE = JENTIK' : 'Lawan membidik...', bx + bw + 70, by + 10, 13, '#e6b84a');
+    }
+  }
+};

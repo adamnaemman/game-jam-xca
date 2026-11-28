@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="jam-code" content="xsolla-game-jam-28-nov">
+<meta name="description" content="CEPER - permainan tradisional Melayu (tutup botol). Jam code: xsolla-game-jam-28-nov">
+<title>CEPER — xsolla-game-jam-28-nov</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-jam-code="xsolla-game-jam-28-nov">
+<div id="app">
+
+  <header id="hud">
+    <div class="score" id="scoreP1"><span class="who">ANDA</span><b id="s0">0</b></div>
+    <div id="center">
+      <div id="phase">CEPER</div>
+      <div id="hint">Permainan tradisional Melayu</div>
+      <div id="sub">Sasaran <b id="tgt">12</b> mata · Pusingan <b id="rnd">1</b> · Giliran: <b id="turn">-</b></div>
+    </div>
+    <div class="score" id="scoreP2"><span class="who">LAWAN</span><b id="s1">0</b></div>
+    <button id="btnMute" class="icon" title="Bunyi (M)" aria-label="Mute">🔊</button>
+  </header>
+
+  <div id="stage">
+    <canvas id="game" width="900" height="600"></canvas>
+    <div id="toast" class="hidden"></div>
+
+    <div id="menu" class="overlay">
+      <div class="panel">
+        <h1>CEPER</h1>
+        <p class="tag">Tutup Botol · Permainan Tradisional Melayu</p>
+        <p class="jam">Jam code: <code>xsolla-game-jam-28-nov</code></p>
+        <div class="targets">
+          <span>Sasaran mata:</span>
+          <label><input type="radio" name="goal" value="10"> 10</label>
+          <label><input type="radio" name="goal" value="12" checked> 12</label>
+          <label><input type="radio" name="goal" value="15"> 15</label>
+        </div>
+        <button id="btnStart" class="big">Mula Bermain</button>
+        <button id="btnHow">Cara Bermain</button>
+      </div>
+    </div>
+
+    <div id="howto" class="overlay hidden">
+      <div class="panel wide">
+        <h2>Cara Bermain</h2>
+        <ol>
+          <li><b>Timbang Ceper</b> — Tekan <kbd>Space</kbd>/klik bila penanda di zon emas. Lekat = 2 mata, sambut lambungan kedua = 1 mata, jatuh = 0. Timbangan lebih tinggi mula dahulu.</li>
+          <li><b>Pilih</b> — Pilih satu ceper sebagai <em>Peluru</em> (klik atau tekan nombornya). Sistem menanda <em>Sasaran</em>.</li>
+          <li><b>Tindihan</b> — <em>Kapal Terbang</em> (2) &amp; <em>Bunga</em> (4): klik tepat di titik tengah tindihan. <em>Jamban</em> (3): tembak melalui celah dua tiang tanpa menyentuhnya.</li>
+          <li><b>Tembak</b> — Larras arah (anak panah / tetikus / <kbd>←</kbd><kbd>→</kbd>), seret <em>Tangan Penghadang</em> ke belakang sasaran, kemudian tekan <kbd>Space</kbd> bila bar kuasa sesuai.</li>
+          <li><b>GARIP!</b> — Tersasar, terkena ceper ketiga, tangan menyentuh ceper lain, atau gagal tindihan: giliran bertukar.</li>
+          <li><b>Sah</b> — +1 mata dan anda terus bermain. Bila ceper habis, pusingan baru bermula dengan timbang semula.</li>
+        </ol>
+        <button id="btnHowClose" class="big">Faham</button>
+      </div>
+    </div>
+
+    <div id="gameover" class="overlay hidden">
+      <div class="panel">
+        <h2 id="goTitle">Tamat</h2>
+        <p id="goScore"></p>
+        <button id="btnAgain" class="big">Main Semula</button>
+        <button id="btnMenu">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="controls" class="hidden">
+    <button id="btnLeft" title="Putar kiri">◀</button>
+    <button id="btnFire" class="big">JENTIK! (Space)</button>
+    <button id="btnRight" title="Putar kanan">▶</button>
+  </div>
+
+  <footer>Jam code: <code>xsolla-game-jam-28-nov</code></footer>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/render.js"></script>
+<script src="js/game.js"></script>
+<script src="js/turn.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
