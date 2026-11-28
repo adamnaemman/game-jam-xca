@@ -38,7 +38,10 @@
           <label><input type="radio" name="goal" value="12" checked> 12</label>
           <label><input type="radio" name="goal" value="15"> 15</label>
         </div>
-        <button id="btnStart" class="big">Mula Bermain</button>
+        <div class="row">
+          <button id="btnStart" class="big">Mula Bermain</button>
+          <button id="btnCustom" class="big alt">🎨 Customize</button>
+        </div>
         <button id="btnHow">Cara Bermain</button>
       </div>
     </div>
@@ -55,6 +58,28 @@
           <li><b>Sah</b> — +1 mata dan anda terus bermain. Bila ceper habis, pusingan baru bermula dengan timbang semula.</li>
         </ol>
         <button id="btnHowClose" class="big">Faham</button>
+      </div>
+    </div>
+
+    <div id="custom" class="overlay hidden">
+      <div class="panel wide cust">
+        <h2>Customize</h2>
+        <div class="tabs">
+          <button id="tabArena" class="tab on">Pilih Arena</button>
+          <button id="tabSkin" class="tab">Pilih Ceper</button>
+        </div>
+        <div class="cust-body">
+          <div id="custList" class="cust-list"></div>
+          <div class="cust-side">
+            <canvas id="prevCv" width="360" height="200"></canvas>
+            <div class="prev-actions">
+              <button id="btnPrevShot">Jentik Ujian</button>
+              <button id="btnPrevReset">Set Semula</button>
+            </div>
+            <div id="custInfo" class="cust-info"></div>
+          </div>
+        </div>
+        <button id="btnCustomSave" class="big">Simpan &amp; Kembali</button>
       </div>
     </div>
 
@@ -92,6 +117,7 @@
 <script src="js/render.js"></script>
 <script src="js/game.js"></script>
 <script src="js/turn.js"></script>
+<script src="js/customize.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

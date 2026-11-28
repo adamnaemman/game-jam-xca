@@ -2,7 +2,9 @@
 const $ = id => document.getElementById(id);
 const rand = (a, b) => a + Math.random() * (b - a);
 const speedFor = p => CONFIG.SPEED_MIN + p * (CONFIG.SPEED_MAX - CONFIG.SPEED_MIN);
-const NAMES = ['ANDA', 'LAWAN'];
+const launchSpeed = (p, power) => speedFor(power) / (p.mass || 1); // ceper berat lebih perlahan
+const applySkin = (p, key) => { if (p) { p.skin = key; p.mass = skinOf(key).mass; } };
+const NAMES =['ANDA', 'LAWAN'];
 
 const G = {
   state: 'MENU', t: 0, stateT: 0, shake: 0, particles: [], timers: [],
@@ -162,7 +164,7 @@ function startScatter() {
   const nAnch = k > 1 ? 1 + CONFIG.PIECES - k : CONFIG.PIECES;
   const anchors = sampleAnchors(nAnch);
   const ids = [1, 2, 3, 4, 5].sort(() => Math.random() - 0.5);
-  const add = (x, y, group) => P.pieces.push({ id: ids.pop(), x, y, vx: 0, vy: 0, r, restN: 99, group: group || null });
+  const add = (x, y, group) => P.pieces.push({ id: ids.pop(), x, y, vx: 0, vy: 0, r, restN: 99, group: group || null, skin: 'kicap', mass: 1 });
   let i = 0;
   if (k > 1) {
     const c = anchors[i++], a = Math.random() * 6.283;
@@ -217,9 +219,13 @@ function choosePeluru(id) {
   if (G.state !== 'PICK' || !G.phys.get(id)) return;
   G.bulletId = id;
   G.targetId = bestTarget(id);
+  // peluru memakai skin penembak; ceper lain di papan = Kicap biasa
+  const sk = G.turn === 0 ? CUSTOM.skin : CUSTOM.aiSkin;
+  G.phys.pieces.forEach(p => applySkin(p, 'kicap'));
+  applySkin(G.phys.get(id), sk);
   SFX.click();
   G.clusters = findClusters(G.phys.pieces, CONFIG.OVERLAP_THRESHOLD);
-  toast('Peluru <b>' + id + '</b> → Sasaran <b>' + G.targetId + '</b>', '', 1.1);
+  toast('Peluru <b>' + id + '</b> (' + skinOf(sk).short + ') → Sasaran <b>' + G.targetId + '</b>', '', 1.1);
   later(0.9, runNextCluster);
 }
 

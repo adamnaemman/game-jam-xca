@@ -23,32 +23,89 @@ const R = {
     const dia = (x, y) => { c.beginPath(); c.moveTo(x, y - 7); c.lineTo(x + 7, y); c.lineTo(x, y + 7); c.lineTo(x - 7, y); c.closePath(); c.fill(); };
     for (let x = B.x0; x <= B.x1; x += 38) { dia(x, 36); dia(x, H - 36); }
     for (let y = B.y0; y <= B.y1; y += 38) { dia(34, y); dia(W - 34, y); }
-    // Tikar Mengkuang
+    // permukaan arena (ikut pilihan Customize)
     c.save();
     c.beginPath(); c.rect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0); c.clip();
-    const g = 16;
-    for (let gy = B.y0; gy < B.y1; gy += g) {
-      for (let gx = B.x0; gx < B.x1; gx += g) {
-        const a = ((gx - B.x0) / g + (gy - B.y0) / g) % 2 === 0;
-        c.fillStyle = a ? '#d9b269' : '#c99d52';
-        c.fillRect(gx, gy, g, g);
-        c.strokeStyle = a ? 'rgba(120,80,20,.35)' : 'rgba(255,230,160,.3)';
-        c.beginPath();
-        if (a) { c.moveTo(gx, gy + g / 2); c.lineTo(gx + g, gy + g / 2); } else { c.moveTo(gx + g / 2, gy); c.lineTo(gx + g / 2, gy + g); }
-        c.stroke();
-      }
-    }
+    (this.surfaces[CUSTOM.arena] || this.surfaces.mengkuang).call(this, c, B);
     c.restore();
     c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = 10; c.strokeRect(B.x0 + 5, B.y0 + 5, B.x1 - B.x0 - 10, B.y1 - B.y0 - 10);
     c.strokeStyle = '#e6b84a'; c.lineWidth = 4; c.strokeRect(B.x0 - 2, B.y0 - 2, B.x1 - B.x0 + 4, B.y1 - B.y0 + 4);
     this.board = cv;
   },
 
-  cap(c, x, y, r, label, glow) {
+  // ---- 3 permukaan arena (procedural) ----
+  surfaces: {
+    mengkuang(c, B) {
+      const g = 16;
+      for (let gy = B.y0; gy < B.y1; gy += g) {
+        for (let gx = B.x0; gx < B.x1; gx += g) {
+          const a = ((gx - B.x0) / g + (gy - B.y0) / g) % 2 === 0;
+          c.fillStyle = a ? '#d9b269' : '#c99d52';
+          c.fillRect(gx, gy, g, g);
+          c.strokeStyle = a ? 'rgba(120,80,20,.35)' : 'rgba(255,230,160,.3)';
+          c.beginPath();
+          if (a) { c.moveTo(gx, gy + g / 2); c.lineTo(gx + g, gy + g / 2); } else { c.moveTo(gx + g / 2, gy); c.lineTo(gx + g / 2, gy + g); }
+          c.stroke();
+        }
+      }
+    },
+    kopitiam(c, B) {
+      const w = B.x1 - B.x0, h = B.y1 - B.y0;
+      const bg = c.createLinearGradient(B.x0, B.y0, B.x1, B.y1);
+      bg.addColorStop(0, '#f4f4f1'); bg.addColorStop(0.5, '#e3e5e6'); bg.addColorStop(1, '#cfd3d6');
+      c.fillStyle = bg; c.fillRect(B.x0, B.y0, w, h);
+      // urat marmar
+      for (let i = 0; i < 16; i++) {
+        let x = B.x0 + Math.random() * w, y = B.y0 + Math.random() * h, a = Math.random() * 6.283;
+        c.strokeStyle = 'rgba(' + (90 + Math.random() * 40 | 0) + ',' + (100 + Math.random() * 40 | 0) + ',115,' + (0.1 + Math.random() * 0.18) + ')';
+        c.lineWidth = 0.6 + Math.random() * 1.4;
+        c.beginPath(); c.moveTo(x, y);
+        for (let k = 0; k < 14; k++) { a += (Math.random() - 0.5) * 1.1; x += Math.cos(a) * 26; y += Math.sin(a) * 26; c.lineTo(x, y); }
+        c.stroke();
+      }
+      // kilauan cahaya
+      const sh = c.createLinearGradient(B.x0, B.y1, B.x1, B.y0);
+      sh.addColorStop(0.28, 'rgba(255,255,255,0)'); sh.addColorStop(0.42, 'rgba(255,255,255,.55)');
+      sh.addColorStop(0.5, 'rgba(255,255,255,0)'); sh.addColorStop(0.7, 'rgba(255,255,255,.25)'); sh.addColorStop(0.76, 'rgba(255,255,255,0)');
+      c.fillStyle = sh; c.fillRect(B.x0, B.y0, w, h);
+      c.lineWidth = 1;
+    },
+    simen(c, B) {
+      const w = B.x1 - B.x0, h = B.y1 - B.y0;
+      c.fillStyle = '#8b8d8e'; c.fillRect(B.x0, B.y0, w, h);
+      for (let i = 0; i < 5500; i++) {
+        const v = 90 + Math.random() * 90 | 0;
+        c.fillStyle = 'rgba(' + v + ',' + v + ',' + (v + 2) + ',' + (0.25 + Math.random() * 0.4) + ')';
+        const s = Math.random() < 0.1 ? 3 : Math.random() < 0.4 ? 2 : 1;
+        c.fillRect(B.x0 + Math.random() * w, B.y0 + Math.random() * h, s, s);
+      }
+      // tompokan lembap
+      for (let i = 0; i < 14; i++) {
+        const x = B.x0 + Math.random() * w, y = B.y0 + Math.random() * h, r = 40 + Math.random() * 90;
+        const g = c.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, Math.random() < 0.5 ? 'rgba(60,60,60,.14)' : 'rgba(200,200,200,.12)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+      // retakan kecil
+      c.strokeStyle = 'rgba(30,30,30,.55)'; c.lineWidth = 1.2;
+      for (let i = 0; i < 6; i++) {
+        let x = B.x0 + Math.random() * w, y = B.y0 + Math.random() * h, a = Math.random() * 6.283;
+        c.beginPath(); c.moveTo(x, y);
+        for (let k = 0; k < 9; k++) { a += (Math.random() - 0.5) * 1.3; x += Math.cos(a) * 14; y += Math.sin(a) * 14; c.lineTo(x, y); }
+        c.stroke();
+      }
+      c.lineWidth = 1;
+    }
+  },
+
+  // ---- ceper dengan gerigi logam & label ikut skin ----
+  cap(c, x, y, r, label, glow, skinKey) {
+    const L = skinOf(skinKey || 'kicap').look;
     c.save(); c.translate(x, y);
     if (glow) { c.shadowColor = glow; c.shadowBlur = 18; }
     c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(3, 5, r, r * 0.9, 0, 0, 6.283); c.fill();
     c.shadowBlur = glow ? 18 : 0;
+    // gerigi (crimped edge)
     c.beginPath();
     const n = 14;
     for (let i = 0; i < n * 2; i++) {
@@ -57,15 +114,49 @@ const R = {
     }
     c.closePath();
     const gr = c.createRadialGradient(-r * 0.3, -r * 0.3, 2, 0, 0, r);
-    gr.addColorStop(0, '#e8ebee'); gr.addColorStop(1, '#8e959b');
+    gr.addColorStop(0, L.rim[0]); gr.addColorStop(1, L.rim[1]);
     c.fillStyle = gr; c.fill();
     c.shadowBlur = 0;
-    const g2 = c.createRadialGradient(-r * 0.2, -r * 0.2, 2, 0, 0, r - 6);
-    g2.addColorStop(0, '#8a3a1c'); g2.addColorStop(1, '#3d140a');
-    c.fillStyle = g2; c.beginPath(); c.arc(0, 0, r - 6, 0, 6.283); c.fill();
-    c.fillStyle = '#ffd36a'; c.font = 'bold ' + Math.round(r * 0.9) + 'px Verdana'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText(label, 0, 1);
+    c.strokeStyle = L.outline; c.globalAlpha = 0.5; c.lineWidth = 1; c.stroke(); c.globalAlpha = 1;
+    // muka label
+    const fr = r - 6;
+    const g2 = c.createRadialGradient(-r * 0.2, -r * 0.2, 2, 0, 0, fr);
+    g2.addColorStop(0, L.face[0]); g2.addColorStop(1, L.face[1]);
+    c.fillStyle = g2; c.beginPath(); c.arc(0, 0, fr, 0, 6.283); c.fill();
+    c.save(); c.beginPath(); c.arc(0, 0, fr, 0, 6.283); c.clip();
+    this.capLabel(c, L, fr);
     c.restore();
+    c.strokeStyle = L.accent; c.lineWidth = Math.max(1, r * 0.06);
+    c.beginPath(); c.arc(0, 0, fr - 1.5, 0, 6.283); c.stroke();
+    // nombor
+    c.fillStyle = L.ink; c.strokeStyle = L.outline; c.lineWidth = 3;
+    c.font = 'bold ' + Math.round(r * 0.9) + 'px Verdana'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.strokeText(label, 0, 1); c.fillText(label, 0, 1);
+    c.restore();
+  },
+
+  // corak label di dalam muka ceper (sudah di-clip ke bulatan)
+  capLabel(c, L, fr) {
+    c.fillStyle = L.accent; c.strokeStyle = L.accent;
+    if (L.label === 'kicap') { // jalur emas retro + titik
+      c.globalAlpha = 0.9; c.fillRect(-fr, -fr * 0.62, fr * 2, fr * 0.1); c.fillRect(-fr, fr * 0.52, fr * 2, fr * 0.1);
+      for (let i = -2; i <= 2; i++) { c.beginPath(); c.arc(i * fr * 0.3, fr * 0.78, fr * 0.05, 0, 6.283); c.fill(); }
+      c.beginPath(); c.arc(0, -fr * 0.82, fr * 0.07, 0, 6.283); c.fill();
+      c.globalAlpha = 1;
+    } else if (L.label === 'sos') { // kelopak tomato + sinar kuning
+      c.globalAlpha = 0.85;
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4;
+        c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a - 0.14) * fr, Math.sin(a - 0.14) * fr); c.lineTo(Math.cos(a + 0.14) * fr, Math.sin(a + 0.14) * fr); c.closePath(); c.fill();
+      }
+      c.globalAlpha = 1; c.fillStyle = L.face[0]; c.beginPath(); c.arc(0, 0, fr * 0.55, 0, 6.283); c.fill();
+    } else { // oren: jalur gelombang putih + biru
+      c.globalAlpha = 0.95; c.lineWidth = fr * 0.14; c.strokeStyle = L.accent;
+      for (const k of [-0.6, 0.6]) { c.beginPath(); for (let i = -10; i <= 10; i++) { const px = i * fr * 0.1, py = k * fr + Math.sin(i * 0.9) * fr * 0.09; i === -10 ? c.moveTo(px, py) : c.lineTo(px, py); } c.stroke(); }
+      c.strokeStyle = L.accent2; c.lineWidth = fr * 0.1;
+      c.beginPath(); c.arc(0, 0, fr * 0.62, 0, 6.283); c.stroke();
+      c.globalAlpha = 1;
+    }
   },
 
   text(c, s, x, y, size, col, align) {
@@ -83,7 +174,7 @@ const R = {
     c.drawImage(this.board, 0, 0);
     const st = G.state;
     if (st === 'MENU') {
-      [[240, 200, 1], [650, 170, 2], [420, 380, 3], [640, 420, 4], [230, 440, 5]].forEach(a => this.cap(c, a[0], a[1], CONFIG.R * 1.3, a[2]));
+      [[240, 200, 1], [650, 170, 2], [420, 380, 3], [640, 420, 4], [230, 440, 5]].forEach(a => this.cap(c, a[0], a[1], CONFIG.R * 1.3, a[2], null, CUSTOM.skin));
     } else if (st === 'WEIGH') this.drawWeigh(c);
     else this.drawTable(c);
     for (const p of G.particles) {
@@ -147,7 +238,7 @@ const R = {
       if (p.id === G.bulletId) glow = '#ffd24a';
       else if (p.id === G.targetId && st !== 'PICK' ? true : p.id === G.targetId) glow = '#ff4a3a';
       if (G.gate && G.gate.pillars.indexOf(p.id) >= 0) glow = '#8dff9a';
-      this.cap(c, p.x, p.y, p.r, p.id, glow);
+      this.cap(c, p.x, p.y, p.r, p.id, glow, p.skin);
       if (st === 'PICK' && G.turn === 0 && Math.hypot(G.mouse.x - p.x, G.mouse.y - p.y) < p.r + 6) {
         c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(p.x, p.y, p.r + 6, 0, 6.283); c.stroke();
       }
@@ -172,7 +263,7 @@ const R = {
     }
     // anak panah arah + bar kuasa
     if (st === 'AIM' && bullet) {
-      const sp = speedFor(G.power), len = Math.max(30, sp / CONFIG.FRICTION);
+      const sp = launchSpeed(bullet, G.power), len = Math.max(30, sp / surf().friction);
       const ca = Math.cos(G.angle), sa = Math.sin(G.angle);
       c.setLineDash([4, 8]); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2;
       c.beginPath(); c.moveTo(bullet.x, bullet.y); c.lineTo(bullet.x + ca * 900, bullet.y + sa * 900); c.stroke(); c.setLineDash([]);
