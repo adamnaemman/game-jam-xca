@@ -40,6 +40,7 @@ function humanFire() {
   if (G.paused) return;
   if (G.state === 'WEIGH' && G.w && G.w.who === 0) weighPress();
   else if (G.state === 'AIM' && G.turn === 0) fire();
+  else overlapFire();
 }
 
 cv.addEventListener('pointerdown', e => {
@@ -52,10 +53,10 @@ cv.addEventListener('pointerdown', e => {
     if (hit) humanChoose(hit.id);
     return;
   }
+  if (G.state === 'OVERLAP') { overlapPointer(p); return; }
   if (G.turn !== 0) return;
-  if (G.state === 'OVERLAP') pressAt(p.x, p.y);
-  else if (G.state === 'AIM' && G.hand) {
-    if (Math.hypot(p.x - G.hand.x, p.y - G.hand.y) < G.hand.r + 12) {
+  if (G.state === 'AIM') {
+    if (G.hand && Math.hypot(p.x - G.hand.x, p.y - G.hand.y) < G.hand.r + 12) {
       G.dragging = true; try { cv.setPointerCapture(e.pointerId); } catch (_) { }
     } else aimAt(p);
   }
@@ -115,6 +116,7 @@ function toggleMute() {
   $('btnMute').textContent = m ? '🔇' : '🔊';
 }
 $('btnMute').addEventListener('click', toggleMute);
+$('btnSkip').addEventListener('click', () => { if (G.turn === 0 && !G.paused) skipTakeout(); });
 $('btnPause').addEventListener('click', () => { $('btnPause').blur(); setPaused(true); });
 $('btnResume').addEventListener('click', () => setPaused(false));
 $('btnRestart').addEventListener('click', startMatch);
@@ -141,6 +143,7 @@ function frame(now) {
   switch (G.state) {
     case 'WEIGH': updateWeigh(dt); break;
     case 'OVERLAP': updateOverlap(dt); break;
+    case 'SETTLE': updateSettle(dt); break;
     case 'AIM': updateAim(dt); break;
     case 'FLIGHT': if (G.flight) updateFlight(dt); break;
   }

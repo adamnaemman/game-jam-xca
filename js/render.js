@@ -123,15 +123,6 @@ const R = {
     const P = G.phys.pieces, st = G.state, B = CONFIG.BOUNDS;
     const bullet = G.phys.get(G.bulletId), target = G.phys.get(G.targetId);
     const show = st === 'AIM' || st === 'FLIGHT' || st === 'RESOLVE';
-    // celah jamban
-    if (G.gate) {
-      const a = G.phys.get(G.gate.pillars[0]), b = G.phys.get(G.gate.pillars[1]);
-      if (a && b) {
-        c.setLineDash([8, 6]); c.strokeStyle = '#8dff9a'; c.lineWidth = 3;
-        c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); c.setLineDash([]);
-        this.text(c, 'CELAH', (a.x + b.x) / 2, (a.y + b.y) / 2 - 12, 14, '#8dff9a');
-      }
-    }
     // bayang ruang kosong sasaran + tangan
     if (G.hand && (st === 'AIM' || st === 'FLIGHT')) {
       const h = G.hand;
@@ -142,12 +133,13 @@ const R = {
       c.fillText('✋', h.x, h.y + 2);
       if (G.handWarn) this.text(c, 'TERLALU HAMPIR!', h.x, h.y - h.r - 10, 13, '#ff5a4a');
     }
-    for (const p of P) {
+    for (const p of [...P].sort((a, b) => (a.top ? 1 : 0) - (b.top ? 1 : 0))) {
       let glow = null;
       if (p.id === G.bulletId) glow = '#ffd24a';
       else if (p.id === G.targetId) glow = '#ff4a3a';
       if (G.gate && G.gate.pillars.indexOf(p.id) >= 0) glow = '#8dff9a';
       this.cap(c, p.x, p.y, p.r, p.id, glow);
+      if (p.top) this.text(c, 'ATAS', p.x, p.y + p.r + 12, 11, '#8dff9a');
       if (humanCanPick() && Math.hypot(G.mouse.x - p.x, G.mouse.y - p.y) < p.r + 6 && p.id !== G.bulletId) {
         c.strokeStyle = st === 'DISCARD' ? '#ff7a6a' : '#fff'; c.lineWidth = 3;
         c.beginPath(); c.arc(p.x, p.y, p.r + 6, 0, 6.283); c.stroke();
@@ -158,24 +150,15 @@ const R = {
       }
     }
     if (bullet) this.text(c, 'PELURU', bullet.x, bullet.y - bullet.r - 12, 12, '#ffd24a');
-    if (target && st !== 'RESOLVE' && st !== 'PICK') {
+    if (target && st !== 'RESOLVE' && st !== 'PICK' && st !== 'TAKEOUT') {
       const pulse = 1 + 0.12 * Math.sin(G.t * 8);
       c.strokeStyle = '#ff4a3a'; c.lineWidth = 3;
       c.beginPath(); c.arc(target.x, target.y, (target.r + 8) * pulse, 0, 6.283); c.stroke();
       this.text(c, 'SASARAN', target.x, target.y - target.r - 14, 12, '#ff7a6a');
     }
-    // petunjuk tindihan
-    if (st === 'OVERLAP' && G.ovl) {
-      const o = G.ovl, pulse = 1 + 0.1 * Math.sin(G.t * 7);
-      c.strokeStyle = '#8dff9a'; c.lineWidth = 3; c.setLineDash([6, 6]);
-      c.beginPath(); c.arc(o.cx, o.cy, (o.rad + 22) * pulse, 0, 6.283); c.stroke(); c.setLineDash([]);
-      this.text(c, o.name.toUpperCase(), o.cx, o.cy - o.rad - 44, 20, '#8dff9a');
-      if (G.turn === 0) {
-        c.strokeStyle = '#fff'; c.lineWidth = 1;
-        c.beginPath(); c.moveTo(G.mouse.x - 10, G.mouse.y); c.lineTo(G.mouse.x + 10, G.mouse.y); c.moveTo(G.mouse.x, G.mouse.y - 10); c.lineTo(G.mouse.x, G.mouse.y + 10); c.stroke();
-      }
-    }
+    drawOverlapUI(c);
     if (st === 'DISCARD') this.text(c, G.turn === 0 ? 'BUANG 1 CEPER — klik satu' : 'Lawan membuang 1 ceper...', 450, 50, 18, '#ff7a6a');
+    if (st === 'PICK') this.text(c, G.turn === 1 ? 'PILIH PELURU untuk lawan — klik satu' : 'Lawan memilih Peluru untuk anda...', 450, 50, 18, '#ffd24a');
     if (st === 'TARGET') this.text(c, G.targetId ? 'SASARAN DIPILIH' : (G.turn === 1 ? 'PILIH SASARAN untuk lawan — klik satu' : 'Lawan memilih Sasaran...'), 450, 50, 18, '#ff7a6a');
     // anak panah arah + bar kuasa
     if (st === 'AIM' && bullet) {

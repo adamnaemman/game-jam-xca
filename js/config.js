@@ -15,5 +15,14 @@ const CONFIG = {
   OVERLAP_THRESHOLD: 0.35, // overlapRatio minimum untuk dianggap bertindih
   GATE_GAP_MULT: 1.7,    // celah Jamban >= 1.6 x diameter (guna 1.7 untuk selamat)
   PIECES: 5,
+  SPAN: 104,             // 1 jengkal = 4 x jejari ceper (unit papan), jarak tepi-ke-tepi Jamban
+  JAMBAN_LAT: 108,       // anjakan sisi garisan depan-belakang supaya boleh melepasi 3 ceper tengah
+  // jari pemain untuk menekan Kapal Terbang / Bunga: ideal = kekuatan tekanan yang tepat, tol = lebar zon sah
+  FINGERS: [
+    { name: 'Telunjuk', ideal: 0.55, tol: 0.15, level: 'Mudah' },
+    { name: 'Jari Hantu', ideal: 0.72, tol: 0.12, level: 'Sederhana' },
+    { name: 'Jari Manis', ideal: 0.42, tol: 0.10, level: 'Sukar' },
+    { name: 'Kelingking', ideal: 0.30, tol: 0.08, level: 'Paling sukar' }
+  ],
   FLIGHT_TIMEOUT: 9
 };
