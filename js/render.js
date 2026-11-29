@@ -230,9 +230,6 @@ const R = {
       else if (p.id === G.targetId) glow = '#ff4a3a';
       if (G.gate && G.gate.pillars.indexOf(p.id) >= 0) glow = '#8dff9a';
       this.cap(c, p.x, p.y, p.r, p.id, glow, p.skin || CUSTOM.skin);
-      if (st === 'PICK' && G.turn === 0 && Math.hypot(G.mouse.x - p.x, G.mouse.y - p.y) < p.r + 6) {
-        c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(p.x, p.y, p.r + 6, 0, 6.283); c.stroke();
-      this.cap(c, p.x, p.y, p.r, p.id, glow);
       if (p.top) this.text(c, 'ATAS', p.x, p.y + p.r + 12, 11, '#8dff9a');
       if (humanCanPick() && Math.hypot(G.mouse.x - p.x, G.mouse.y - p.y) < p.r + 6 && p.id !== G.bulletId) {
         c.strokeStyle = st === 'DISCARD' ? '#ff7a6a' : '#fff'; c.lineWidth = 3;

@@ -58,7 +58,6 @@ function startAim() {
   setState('AIM', 'FASA 4 — MENEMBAK',
     G.gate ? (G.turn === 0 ? 'JAMBAN — larras ke ceper belakang, SPACE bila kuasa sesuai (jangan langgar 3 ceper tengah)' : 'Lawan membidik melalui Jamban...')
            : (G.turn === 0 ? 'Larras (tetikus/◀▶), seret ✋, SPACE bila kuasa sesuai' : 'Lawan membidik...'));
-    G.turn === 0 ? 'Laras (tetikus/◀▶), seret ✋, SPACE bila kuasa sesuai' : 'Lawan membidik...');
 }
 
 function updateAim(dt) {
