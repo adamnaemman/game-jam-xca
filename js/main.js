@@ -81,6 +81,7 @@ cv.addEventListener('pointermove', e => {
 
 window.addEventListener('keydown', e => {
   SFX.unlock();
+  if (CU.open) { if (e.code === 'Escape') CU.close(false); if (e.code === 'Space') e.preventDefault(); return; }
   if (e.code === 'KeyM') { toggleMute(); return; }
   if (e.code === 'Escape' && !$('howto').classList.contains('hidden')) { $('howto').classList.add('hidden'); return; }
   if (!$('howto').classList.contains('hidden')) return;
