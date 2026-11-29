@@ -49,7 +49,7 @@ function startAim() {
   G.power = 0; G.aimT = 0;
   if (G.turn === 1) {
     const dist = Math.hypot(t.x - b.x, t.y - b.y);
-    const want = (dist * CONFIG.FRICTION * 1.25 + 120);
+    const want = (dist * surf().friction * 1.25 + 120) * (b.mass || 1); // kelajuan efektif -> kuasa mentah
     const err = Math.random() < 0.18 ? rand(-0.22, 0.22) : rand(-0.045, 0.045);
     G.ai = { fireAt: rand(1.2, 2.0), desired: Math.max(0.05, Math.min(0.95, (want - CONFIG.SPEED_MIN) / (CONFIG.SPEED_MAX - CONFIG.SPEED_MIN))) };
     G.angle += err;
@@ -58,6 +58,7 @@ function startAim() {
   setState('AIM', 'FASA 4 — MENEMBAK',
     G.gate ? (G.turn === 0 ? 'JAMBAN — larras ke ceper belakang, SPACE bila kuasa sesuai (jangan langgar 3 ceper tengah)' : 'Lawan membidik melalui Jamban...')
            : (G.turn === 0 ? 'Larras (tetikus/◀▶), seret ✋, SPACE bila kuasa sesuai' : 'Lawan membidik...'));
+    G.turn === 0 ? 'Laras (tetikus/◀▶), seret ✋, SPACE bila kuasa sesuai' : 'Lawan membidik...');
 }
 
 function updateAim(dt) {
@@ -76,7 +77,7 @@ function fire() {
   if (G.state !== 'AIM') return;
   if (G.handWarn && G.hand) { garip('Tangan menyentuh ceper di papan'); return; }
   const b = G.phys.get(G.bulletId);
-  const sp = speedFor(G.power);
+  const sp = launchSpeed(b, G.power);
   b.vx = Math.cos(G.angle) * sp; b.vy = Math.sin(G.angle) * sp; b.restN = 0;
   G.phys.hand = G.hand ? { x: G.hand.x, y: G.hand.y, r: G.hand.r } : null;
   G.flight = { t: 0, hit: false, garip: null };
