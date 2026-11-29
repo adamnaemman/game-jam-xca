@@ -52,10 +52,12 @@ button.alt{background:linear-gradient(#c9892f,#8a5416)}
 .cust-info{font-size:12px;min-height:34px;text-align:center}
 #pause .panel{display:flex;flex-direction:column;gap:6px;min-width:240px}
 #pause .panel button{margin:2px 0}
+.credits{margin:12px 0 0;font-size:12px;color:var(--krim);opacity:.9;letter-spacing:0.5px}
+.credits b{color:var(--emas);font-weight:bold}
 .hidden{display:none!important}
 #toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;background:#000b;border:2px solid var(--emas);border-radius:14px;padding:10px 22px;font-size:20px;font-weight:bold;text-align:center;animation:pop .25s ease-out}
 #toast.garip{font-size:44px;color:#ff5a4a;border-color:#ff5a4a;letter-spacing:4px}
 #toast.sah{color:#8dff9a;border-color:#8dff9a}
 #toast small{display:block;font-size:14px;font-weight:normal;color:var(--krim)}
 @keyframes pop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
-@media(max-width:600px){.panel h1{font-size:44px}#hint{font-size:11px}}
+@media(max-width:600px){.panel h1{font-size:44px}#hint{font-size:11px}.credits{font-size:11px;margin-top:8px}}
