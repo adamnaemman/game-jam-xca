@@ -12,7 +12,7 @@ function relax() {
 }
 
 function runNextCluster() {
-  if (G.state !== 'PICK' && G.state !== 'OVERLAP') return;
+  if (G.state !== 'TARGET' && G.state !== 'OVERLAP') return;
   G.clusters = findClusters(G.phys.pieces, CONFIG.OVERLAP_THRESHOLD);
   if (!G.clusters.length) { startAim(); return; }
   const c = G.clusters[0];
@@ -25,7 +25,7 @@ function startPress(c) {
   const n = c.length, r = CONFIG.R;
   const cx = c.reduce((s, p) => s + p.x, 0) / n, cy = c.reduce((s, p) => s + p.y, 0) / n;
   const rad = Math.max(...c.map(p => Math.hypot(p.x - cx, p.y - cy))) + r;
-  const name = n === 2 ? 'Kapal Terbang' : n === 3 ? 'Jamban' : 'Bunga';
+  const name = clusterName(n);
   G.ovl = { kind: 'press', name, ids: c.map(p => p.id), cx, cy, rad, t: 0, aiAt: rand(1.0, 1.8) };
   setState('OVERLAP', 'FASA 3 — ' + name.toUpperCase(),
     G.turn === 0 ? 'Klik tepat di titik tengah tindihan untuk memisahkan' : 'Lawan cuba memisahkan ' + name + '...');
