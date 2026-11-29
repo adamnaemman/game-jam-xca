@@ -1,6 +1,7 @@
 // State machine inti CEPER:
-// MENU -> WEIGH -> [DISCARD jika tiada tindihan] -> PICK (peluru) -> TARGET (lawan pilih sasaran)
-//      -> OVERLAP (jika ada) -> AIM -> FLIGHT -> RESOLVE (SAH|GARIP|BUANG) -> PICK | WEIGH -> GAMEOVER
+// MENU -> WEIGH -> serak -> [ada tindihan: OVERLAP (jari lawan -> tekanan | Jamban) -> (SETTLE) -> DISCARD|TAKEOUT]
+//      -> [tiada tindihan: DISCARD] -> PICK (lawan pilih peluru) -> TARGET (lawan pilih sasaran) -> AIM -> FLIGHT
+//      -> RESOLVE (SAH|GARIP|BUANG) -> PICK | (Jamban sah: serak semula -> TAKEOUT) | WEIGH -> GAMEOVER
 const $ = id => document.getElementById(id);
 const rand = (a, b) => a + Math.random() * (b - a);
 const speedFor = p => CONFIG.SPEED_MIN + p * (CONFIG.SPEED_MAX - CONFIG.SPEED_MIN);
@@ -13,7 +14,8 @@ const G = {
   score: [0, 0], goal: 12, round: 1, turn: 0,
   w: null, bulletId: 0, targetId: 0, clusters: [], ovl: null, gate: null,
   hand: null, handWarn: false, angle: -Math.PI / 2, power: 0.5,
-  flight: null, mouse: { x: 450, y: 300 }, keys: {}, dragging: false, paused: false
+  flight: null, mouse: { x: 450, y: 300 }, keys: {}, dragging: false, paused: false,
+  ovlDone: false, takeId: 0, takeNext: null, flower: false, settle: null
 };
 
 // penjadual berasaskan masa permainan (dibersihkan bila reset => tiada pemasa tertinggal)
@@ -27,6 +29,7 @@ function setState(s, phase, hint) {
   $('gameover').classList.toggle('hidden', s !== 'GAMEOVER');
   $('controls').classList.toggle('hidden', s === 'MENU' || s === 'GAMEOVER');
   $('btnPause').classList.toggle('hidden', s === 'MENU' || s === 'GAMEOVER');
+  $('btnSkip').classList.toggle('hidden', s !== 'TAKEOUT' || G.turn !== 0);
   if (s === 'MENU' || s === 'GAMEOVER') { G.paused = false; $('pause').classList.add('hidden'); }
   updateHud();
   if (typeof fitCanvas === 'function') fitCanvas();
@@ -62,6 +65,7 @@ function resetMatch() {
   G.bulletId = 0; G.targetId = 0; G.clusters = []; G.dragging = false; G.shake = 0;
   $('toast').className = 'hidden';
   G.paused = false; G.keys = {}; $('pause').classList.add('hidden');
+  G.ovlDone = false; G.takeNext = null; G.takeId++; G.flower = false; G.settle = null;
 }
 
 function checkWin() {
@@ -160,11 +164,12 @@ function sampleAnchors(n) {
 
 function startScatter() {
   const P = G.phys, r = CONFIG.R;
-  P.clear(); G.gate = null; G.hand = null; G.ovl = null;
-  const k = Math.random() < 0.65 ? [2, 2, 3, 4][Math.floor(Math.random() * 4)] : 1;
+  P.clear(); G.gate = null; G.hand = null; G.ovl = null; G.flower = false; G.settle = null; G.ovlDone = false;
+  const k = Math.random() < 0.65 ? [2, 2, 3, 5][Math.floor(Math.random() * 4)] : 1;
   const nAnch = k > 1 ? 1 + CONFIG.PIECES - k : CONFIG.PIECES;
   const anchors = sampleAnchors(nAnch);
   const ids = [1, 2, 3, 4, 5].sort(() => Math.random() - 0.5);
+  const add = (x, y, group, top) => P.pieces.push({ id: ids.pop(), x, y, vx: 0, vy: 0, r, restN: 99, group: group || null, top: !!top });
   const sk = CUSTOM.skin, m = skinOf(sk).mass;
   const add = (x, y, group) => P.pieces.push({ id: ids.pop(), x, y, vx: 0, vy: 0, r, restN: 99, group: group || null, skin: sk, mass: m });
   let i = 0;
@@ -173,13 +178,14 @@ function startScatter() {
     let offs;
     if (k === 2) offs = [[-0.55, 0], [0.55, 0]];
     else if (k === 3) offs = [0, 1, 2].map(j => [0.64 * Math.cos(j * 2.094), 0.64 * Math.sin(j * 2.094)]);
-    else offs = [[-0.55, -0.55], [0.55, -0.55], [-0.55, 0.55], [0.55, 0.55]];
+    else offs = [[-0.55, -0.55], [0.55, -0.55], [-0.55, 0.55], [0.55, 0.55], [0, 0]]; // Bunga: 4 bawah + 1 atas (indeks terakhir)
     const ca = Math.cos(a), sa = Math.sin(a);
-    for (const o of offs) add(c.x + (o[0] * ca - o[1] * sa) * r, c.y + (o[0] * sa + o[1] * ca) * r, 'C');
+    offs.forEach((o, j) => add(c.x + (o[0] * ca - o[1] * sa) * r, c.y + (o[0] * sa + o[1] * ca) * r, 'C', k === 5 && j === 4));
   }
   while (ids.length) add(anchors[i].x, anchors[i].y), i++;
   SFX.click();
   const cl = findClusters(P.pieces, CONFIG.OVERLAP_THRESHOLD);
+  if (cl.some(c => c.length >= 5) && startFlower()) return; // Bunga: aliran khas 4 langkah (overlap.js)
   if (cl.length) { // ada Kapal Terbang / Jamban / Bunga: terus ke pilihan, tiada ceper dibuang
     toast('Ada tindihan: <b>' + clusterName(cl[0].length) + '</b><small>Tiada ceper dibuang — terus ke penyelesaian</small>', 'sah', 1.5);
     nextPick();
@@ -187,27 +193,34 @@ function startScatter() {
 }
 
 function clusterName(n) { return n === 2 ? 'Kapal Terbang' : n === 3 ? 'Jamban' : 'Bunga'; }
+const PIECE_COUNT_TXT = { 2: '2 ceper', 3: '3 ceper', 4: '4 ceper', 5: '4 bawah + 1 atas' };
 
-// pemain boleh klik ceper pada keadaan semasa? (PICK/DISCARD: pemain aktif; TARGET: lawan pemain aktif)
+// pemain boleh klik ceper pada keadaan semasa? (DISCARD/TAKEOUT: pemain aktif; PICK & TARGET: LAWAN pemain aktif)
 function humanCanPick() {
-  if (G.state === 'PICK' || G.state === 'DISCARD') return G.turn === 0;
+  if (G.state === 'DISCARD' || G.state === 'TAKEOUT') return G.turn === 0;          // pemain aktif
+  if (G.state === 'PICK') return G.turn === 1;                                       // lawan memilih Peluru untuk pemain aktif
   if (G.state === 'TARGET') return G.turn === 1 && !G.targetId;
   return false;
 }
 
 function humanChoose(id) {
+  if (G.state === 'OVERLAP') { overlapKey(id); return; } // kekunci 1-4 = pilih jari lawan
   if (!humanCanPick()) return;
-  if (G.state === 'DISCARD') discardPiece(id);
+  if (G.state === 'TAKEOUT') takeoutPiece(id);
+  else if (G.state === 'DISCARD') discardPiece(id);
   else if (G.state === 'PICK') choosePeluru(id);
   else chooseTarget(id);
 }
 
 // ---------- FASA 2a: BUANG 1 CEPER (jika tiada tindihan) ----------
-function startDiscard() {
+function startDiscard(mode) {
+  const bunga = mode === 'bunga';
   G.bulletId = 0; G.targetId = 0; G.hand = null; G.gate = null; G.ovl = null; G.clusters = [];
-  setState('DISCARD', 'FASA 2 — BUANG 1 CEPER',
-    G.turn === 0 ? 'Tiada tindihan — klik satu ceper untuk dibuang (atau tekan nombornya)' : 'Tiada tindihan — lawan membuang 1 ceper...');
-  toast('Tiada tindihan<small>' + NAMES[G.turn] + ' mesti buang 1 ceper dahulu</small>', '', 1.6);
+  G.settle = null; G.ovlDone = false;
+  setState('DISCARD', bunga ? 'FASA 3 — BUNGA · 4/4 BUANG 1 (TINGGAL 4)' : 'FASA 2 — BUANG 1 CEPER',
+    G.turn === 0 ? 'Tiada tindihan — klik satu ceper untuk dibuang (atau tekan nombornya)' + (bunga ? ', tinggal 4' : '')
+                 : 'Tiada tindihan — lawan membuang 1 ceper...');
+  toast('Tiada tindihan<small>' + NAMES[G.turn] + ' mesti buang 1 ceper dahulu' + (bunga ? ' — tinggal 4 ceper' : '') + '</small>', '', 1.6);
   if (G.turn === 1) later(1.4, aiDiscard);
 }
 
@@ -217,7 +230,7 @@ function discardPiece(id) {
   G.phys.pieces = G.phys.pieces.filter(q => q.id !== id);
   burst(p.x, p.y, 16, '#ff7a6a');
   SFX.thud(0.8);
-  setState('RESOLVE', 'CEPER DIBUANG', NAMES[G.turn] + ' membuang ceper ' + id);
+  setState('RESOLVE', 'CEPER DIBUANG', NAMES[G.turn] + ' membuang ceper ' + id + (G.phys.pieces.length === 4 ? ' — tinggal 4, main seperti biasa' : ''));
   toast('Ceper <b>' + id + '</b> dibuang', '', 1.2);
   later(1.3, () => { if (G.state === 'RESOLVE') nextPick(); });
 }
@@ -232,8 +245,12 @@ function aiDiscard() {
 function nextPick() {
   if (G.phys.pieces.length < 2) { endRound(); return; }
   G.bulletId = 0; G.targetId = 0; G.hand = null; G.gate = null; G.ovl = null; G.clusters = [];
-  setState('PICK', 'FASA 2 — PILIH PELURU', G.turn === 0 ? 'Klik satu ceper (atau tekan nombornya) sebagai Peluru' : 'Lawan memilih peluru...');
-  if (G.turn === 1) later(1.1, aiPick);
+  G.ovlDone = false; G.flower = false; G.settle = null;
+  if (beginOverlap()) return; // tindihan diselesaikan TERLEBIH DAHULU; Peluru & Sasaran dipilih selepas itu
+  setState('PICK', 'FASA 2 — LAWAN PILIH PELURU', G.turn === 1
+    ? 'Giliran LAWAN menjentik — anda pilih ceper PELURU untuknya (klik atau tekan nombor)'
+    : 'Lawan memilih ceper PELURU untuk anda...');
+  if (G.turn === 0) later(1.3, aiPick); // AI ialah lawan bila pemain aktif
 }
 
 function endRound() {
@@ -288,7 +305,9 @@ function choosePeluru(id) {
   toast('Peluru <b>' + id + '</b> (' + skinOf(sk).short + ') → Sasaran <b>' + G.targetId + '</b>', '', 1.1);
   later(0.9, runNextCluster);
   SFX.click();
-  toast('Peluru <b>' + id + '</b><small>' + NAMES[1 - G.turn] + ' pilih Sasaran</small>', '', 1.1);
+  const opp = NAMES[1 - G.turn];
+  $('hint').textContent = opp + ' menetapkan Peluru ' + id + ' untuk ' + NAMES[G.turn];
+  toast('Peluru <b>' + id + '</b><small>ditetapkan oleh ' + opp + ' untuk ' + NAMES[G.turn] + '</small>', '', 1.1);
   startTarget();
 }
 
@@ -296,7 +315,7 @@ function choosePeluru(id) {
 function startTarget() {
   const opp = 1 - G.turn;
   G.targetId = 0;
-  setState('TARGET', 'FASA 2 — PILIH SASARAN',
+  setState('TARGET', 'FASA 2 — LAWAN PILIH SASARAN',
     opp === 0 ? 'Lawan menembak — anda pilih ceper SASARAN untuknya (klik atau tekan nombor)' : 'Lawan memilih ceper Sasaran...');
   if (opp === 1) later(1.3, aiTarget);
 }
@@ -308,8 +327,8 @@ function chooseTarget(id) {
   SFX.click();
   const opp = 1 - G.turn;
   $('hint').textContent = NAMES[opp] + ' memilih Sasaran ' + id;
-  toast('Peluru <b>' + G.bulletId + '</b> → Sasaran <b>' + id + '</b><small>dipilih oleh ' + NAMES[opp] + '</small>', '', 1.3);
-  later(1.2, runNextCluster);
+  toast('Peluru <b>' + G.bulletId + '</b> → Sasaran <b>' + id + '</b><small>ditetapkan oleh ' + NAMES[opp] + ' untuk ' + NAMES[G.turn] + '</small>', '', 1.3);
+  later(1.2, () => { if (G.state === 'TARGET') startAim(); });
 }
 
 // AI (sebagai lawan) memilih sasaran paling sukar, kadangkala rawak
@@ -323,8 +342,18 @@ function aiTarget() {
   chooseTarget(pick.id);
 }
 
-function aiPick() {
+function aiPick() { // AI (sebagai lawan) menetapkan Peluru: pasangan Peluru->Sasaran paling sukar (70%) atau rawak
   if (G.state !== 'PICK') return;
   const P = G.phys.pieces;
-  choosePeluru(P[Math.floor(Math.random() * P.length)].id);
+  if (!P.length) return;
+  let best = null;
+  if (Math.random() < 0.7) {
+    let bs = 1e9;
+    for (const b of P) for (const t of G.phys.pieces) {
+      if (t.id === b.id) continue;
+      const s = shotEase(b.id, t.id);
+      if (s < bs) { bs = s; best = b; }
+    }
+  }
+  choosePeluru((best || P[Math.floor(Math.random() * P.length)]).id);
 }

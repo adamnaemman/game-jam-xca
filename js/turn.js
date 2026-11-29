@@ -1,4 +1,4 @@
-// Fasa 3 (tindihan), Fasa 4 (menembak), penyelesaian & Garip
+// Fasa 4 (menembak), penyelesaian & Garip (logik tindihan Fasa 3 ada dalam overlap.js)
 
 function pieceFree(x, y, minD, ignore) {
   const B = CONFIG.BOUNDS, r = CONFIG.R;
@@ -9,110 +9,6 @@ function pieceFree(x, y, minD, ignore) {
 function relax() {
   for (let i = 0; i < 60; i++) G.phys.step(1 / 120);
   G.phys.stopAll();
-}
-
-function runNextCluster() {
-  if (G.state !== 'TARGET' && G.state !== 'OVERLAP') return;
-  G.clusters = findClusters(G.phys.pieces, CONFIG.OVERLAP_THRESHOLD);
-  if (!G.clusters.length) { startAim(); return; }
-  const c = G.clusters[0];
-  if (c.length === 3 && makeGate(c)) return;
-  startPress(c);
-}
-
-// ----- Kapal Terbang (2) / Bunga (4): tekan titik tengah -----
-function startPress(c) {
-  const n = c.length, r = CONFIG.R;
-  const cx = c.reduce((s, p) => s + p.x, 0) / n, cy = c.reduce((s, p) => s + p.y, 0) / n;
-  const rad = Math.max(...c.map(p => Math.hypot(p.x - cx, p.y - cy))) + r;
-  const name = clusterName(n);
-  G.ovl = { kind: 'press', name, ids: c.map(p => p.id), cx, cy, rad, t: 0, aiAt: rand(1.0, 1.8) };
-  setState('OVERLAP', 'FASA 3 — ' + name.toUpperCase(),
-    G.turn === 0 ? 'Klik tepat di titik tengah tindihan untuk memisahkan' : 'Lawan cuba memisahkan ' + name + '...');
-}
-
-function pressAt(x, y) {
-  const o = G.ovl;
-  if (G.state !== 'OVERLAP' || !o || o.kind !== 'press') return;
-  if (Math.hypot(x - o.cx, y - o.cy) > CONFIG.R * 0.8) { garip('Gagal memisahkan ' + o.name); return; }
-  const P = G.phys;
-  const B = CONFIG.BOUNDS, r = CONFIG.R;
-  o.ids.forEach((id, i) => {
-    const p = P.get(id);
-    let dx = p.x - o.cx, dy = p.y - o.cy, d = Math.hypot(dx, dy);
-    if (d < 1) { const a = i * 2.4; dx = Math.cos(a); dy = Math.sin(a); d = 1; }
-    const nd = Math.max(d * 2.4, r * 1.5);
-    p.x = Math.min(B.x1 - r, Math.max(B.x0 + r, o.cx + dx / d * nd));
-    p.y = Math.min(B.y1 - r, Math.max(B.y0 + r, o.cy + dy / d * nd));
-    p.group = null;
-  });
-  relax();
-  burst(o.cx, o.cy, 14, '#8dff9a');
-  SFX.clink(0.6);
-  o.kind = 'done';
-  toast('Terpisah!', 'sah', 0.9);
-  later(1.0, runNextCluster);
-}
-
-function updateOverlap(dt) {
-  const o = G.ovl;
-  if (!o || o.kind !== 'press') return;
-  o.t += dt;
-  if (G.turn === 1) {
-    if (o.t >= o.aiAt) {
-      if (Math.random() < 0.85) pressAt(o.cx, o.cy);
-      else pressAt(o.cx + 60, o.cy + 40);
-    }
-  } else if (o.t > 9) garip('Masa tamat — gagal memisahkan ' + o.name);
-}
-
-// ----- Jamban (3): susun celah >= 1.6 x diameter, tembak melalui celah -----
-function makeGate(c) {
-  const r = CONFIG.R, P = G.phys, B = CONFIG.BOUNDS;
-  const bid = G.bulletId, tid = G.targetId;
-  const pillars = c.filter(p => p.id !== bid && p.id !== tid).slice(0, 2);
-  if (pillars.length < 2) return false;
-  const free = c.find(p => !pillars.includes(p));
-  const b = P.get(bid), t = P.get(tid);
-  const L = r * 9;
-  if (free === b || free === t) {
-    const other = free === b ? t : b;
-    let dx = free.x - other.x, dy = free.y - other.y, d = Math.hypot(dx, dy);
-    if (d < L) {
-      let ok = false;
-      const base = d < 1 ? 0 : Math.atan2(dy, dx);
-      for (let i = 0; i < 24 && !ok; i++) {
-        const a = base + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.26;
-        const nx = other.x + Math.cos(a) * L, ny = other.y + Math.sin(a) * L;
-        if (nx > B.x0 + r && nx < B.x1 - r && ny > B.y0 + r && ny < B.y1 - r) { free.x = nx; free.y = ny; ok = true; }
-      }
-      if (!ok) return false;
-    }
-  }
-  // kedudukan celah di tengah garisan peluru -> sasaran
-  const mx = (b.x + t.x) / 2, my = (b.y + t.y) / 2;
-  const d = Math.hypot(t.x - b.x, t.y - b.y) || 1;
-  const nx = -(t.y - b.y) / d, ny = (t.x - b.x) / d;
-  const off = r * (1 + CONFIG.GATE_GAP_MULT); // separuh jarak pusat: r + celah/2 (celah = 1.7 x diameter)
-  const h = r * (1 + CONFIG.GATE_GAP_MULT * 1.0);
-  const a1 = { x: mx + nx * h, y: my + ny * h }, a2 = { x: mx - nx * h, y: my - ny * h };
-  if (!pieceFree(a1.x, a1.y, 0, null) || !pieceFree(a2.x, a2.y, 0, null)) return false;
-  pillars[0].x = a1.x; pillars[0].y = a1.y;
-  pillars[1].x = a2.x; pillars[1].y = a2.y;
-  if (free && free !== b && free !== t) { // ceper lebihan: alih ke ruang kosong
-    for (let i = 0; i < 300; i++) {
-      const x = rand(B.x0 + r, B.x1 - r), y = rand(B.y0 + r, B.y1 - r);
-      if (pieceFree(x, y, r * 3, [free.id])) { free.x = x; free.y = y; break; }
-    }
-  }
-  c.forEach(p => { p.group = null; });
-  relax();
-  G.gate = { pillars: pillars.map(p => p.id) };
-  G.ovl = { kind: 'gate', name: 'Jamban', cx: mx, cy: my, rad: h + r, t: 0 };
-  setState('OVERLAP', 'FASA 3 — JAMBAN', 'Tembak peluru melalui celah antara dua tiang tanpa melanggarnya');
-  toast('JAMBAN!<small>Celah ' + CONFIG.GATE_GAP_MULT + '× diameter — jangan langgar tiang</small>', '', 1.5);
-  later(1.7, runNextCluster);
-  return true;
 }
 
 // ----- Fasa 4: menembak -----
@@ -145,10 +41,10 @@ function placeHand(t, b) {
 function startAim() {
   const b = G.phys.get(G.bulletId), t = G.phys.get(G.targetId);
   if (!b || !t) { nextPick(); return; }
-  G.phys.pieces.forEach(p => { p.group = null; });
+  if (!G.gate) G.phys.pieces.forEach(p => { p.group = null; });
   G.ovl = null;
-  placeHand(t, b);
-  G.handWarn = handWarnFn(G.hand);
+  if (G.gate) { G.hand = null; G.handWarn = false; } // Jamban: tiada tangan penghadang
+  else { placeHand(t, b); G.handWarn = handWarnFn(G.hand); }
   G.angle = Math.atan2(t.y - b.y, t.x - b.x);
   G.power = 0; G.aimT = 0;
   if (G.turn === 1) {
@@ -160,6 +56,8 @@ function startAim() {
     G.handWarn = false;
   }
   setState('AIM', 'FASA 4 — MENEMBAK',
+    G.gate ? (G.turn === 0 ? 'JAMBAN — larras ke ceper belakang, SPACE bila kuasa sesuai (jangan langgar 3 ceper tengah)' : 'Lawan membidik melalui Jamban...')
+           : (G.turn === 0 ? 'Larras (tetikus/◀▶), seret ✋, SPACE bila kuasa sesuai' : 'Lawan membidik...'));
     G.turn === 0 ? 'Laras (tetikus/◀▶), seret ✋, SPACE bila kuasa sesuai' : 'Lawan membidik...');
 }
 
@@ -169,7 +67,7 @@ function updateAim(dt) {
   if (G.turn === 0) {
     if (G.keys.ArrowLeft) G.angle -= 1.6 * dt;
     if (G.keys.ArrowRight) G.angle += 1.6 * dt;
-    G.handWarn = handWarnFn(G.hand);
+    G.handWarn = G.hand ? handWarnFn(G.hand) : false;
   } else if ((G.aimT > G.ai.fireAt && Math.abs(G.power - G.ai.desired) < 0.06) || G.aimT > 3.8) {
     G.power = G.ai.desired; fire();
   }
@@ -177,11 +75,11 @@ function updateAim(dt) {
 
 function fire() {
   if (G.state !== 'AIM') return;
-  if (G.handWarn) { garip('Tangan menyentuh ceper di papan'); return; }
+  if (G.handWarn && G.hand) { garip('Tangan menyentuh ceper di papan'); return; }
   const b = G.phys.get(G.bulletId);
   const sp = launchSpeed(b, G.power);
   b.vx = Math.cos(G.angle) * sp; b.vy = Math.sin(G.angle) * sp; b.restN = 0;
-  G.phys.hand = { x: G.hand.x, y: G.hand.y, r: G.hand.r };
+  G.phys.hand = G.hand ? { x: G.hand.x, y: G.hand.y, r: G.hand.r } : null;
   G.flight = { t: 0, hit: false, garip: null };
   SFX.flick(G.power);
   setState('FLIGHT', 'FASA 4 — JENTIKAN!', '');
@@ -198,7 +96,10 @@ function updateFlight(dt) {
         if (mA && mB) {
           if (!f.hit) { f.hit = true; burst(G.phys.get(e.a).x, G.phys.get(e.a).y, 10, '#ffd24a'); }
         } else if (mA || mB) {
-          if (!f.garip) f.garip = 'Terkena ceper ketiga';
+          if (!f.garip) {
+            const ids = [e.a, e.b], mid = G.gate && ids.some(id => G.gate.pillars.includes(id));
+            f.garip = mid ? 'Melanggar ceper tengah Jamban' : 'Terkena ceper ketiga';
+          }
         }
         SFX.clink(e.s / 700);
       } else if (e.t === 'wall') SFX.thud(e.s / 700);
@@ -217,6 +118,7 @@ function resolveShot() {
   let reason = f.garip;
   if (!reason && !f.hit) reason = 'Peluru tersasar langsung';
   if (reason) { garip(reason); return; }
+  if (G.gate) { jambanSuccess(); return; } // Jamban sah: tiada mata, serak semula
   const P = G.phys;
   P.pieces = P.pieces.filter(p => p.id !== G.bulletId && p.id !== G.targetId);
   G.score[G.turn]++;
@@ -232,7 +134,7 @@ function resolveShot() {
 }
 
 function garip(reason) {
-  G.phys.hand = null; G.hand = null; G.ovl = null; G.flight = null;
+  G.phys.hand = null; G.hand = null; G.ovl = null; G.flight = null; G.gate = null; G.ovlDone = false; G.flower = false; G.settle = null;
   G.turn = 1 - G.turn;
   setState('RESOLVE', 'GARIP!', reason);
   toast('GARIP!<small>' + reason + '</small>', 'garip', 1.7);

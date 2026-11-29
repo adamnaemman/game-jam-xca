@@ -28,7 +28,7 @@
     <div id="toast" class="hidden"></div>
 
     <div id="menu" class="overlay">
-      <div class="panel">
+      <div class="panel">git 
         <h1>CEPER</h1>
         <p class="tag">Tutup Botol · Permainan Tradisional Melayu</p>
         <p class="jam">Jam code: <code>xsolla-game-jam-28-nov</code></p>
@@ -51,7 +51,13 @@
         <h2>Cara Bermain</h2>
         <ol>
           <li><b>Timbang Ceper</b> — Tekan <kbd>Space</kbd>/klik bila penanda di zon emas. Lekat = 2 mata, sambut lambungan kedua = 1 mata, jatuh = 0. Timbangan lebih tinggi mula dahulu.</li>
+          <li><b>Urutan</b> — Selepas timbang &amp; serakan, jika ada tindihan, ia diselesaikan <em>terlebih dahulu</em>. Hanya selepas itu lawan memilih Peluru dan Sasaran.</li>
           <li><b>Buang 1 Ceper</b> — Selepas timbang, jika <em>tiada</em> Kapal Terbang / Jamban / Bunga di papan, pemain yang menang timbang mesti membuang 1 ceper dahulu. Jika ada tindihan, terus ke langkah seterusnya.</li>
+          <li><b>Peluru &amp; Sasaran</b> — Pemain aktif <em>tidak</em> memilih. <em>Lawan</em> yang menetapkan ceper <em>Peluru</em> dan kemudian ceper <em>Sasaran</em> untuknya (AI memilih sendiri; bila AI menjentik, anda yang klik atau tekan nombor). Pada Jamban, pilihan hanya antara 2 ceper di luar 3 ceper tengah.</li>
+          <li><b>Kapal Terbang (2) &amp; Bunga (4 bawah + 1 atas)</b> — Lawan memilih jari anda (Telunjuk mudah … Kelingking paling sukar). Tekan <kbd>Space</kbd>/klik bila penanda di zon hijau (kekuatan tekanan tepat) sehingga ceper terpisah. Tiada serak semula.</li>
+          <li><b>Jamban (3)</b> — 3 ceper di tengah, 1 ceper depan &amp; 1 belakang sejengkal. Jentik ceper depan supaya kena ceper belakang tanpa langgar 3 ceper tengah (jika langgar: GARIP). Jika berjaya, ceper diserak semula.</li>
+          <li><b>Bawa keluar</b> — Bila tiada lagi tindihan, pemain boleh klik 1 ceper untuk dibawa keluar (atau Langkau).</li>
+          <li><b>Tembak</b> — Larras arah (anak panah / tetikus / <kbd>←</kbd><kbd>→</kbd>), seret <em>Tangan Penghadang</em> ke belakang sasaran, kemudian tekan <kbd>Space</kbd> bila bar kuasa sesuai.</li>
           <li><b>Peluru &amp; Sasaran</b> — Pemain aktif pilih <em>Peluru</em> (klik atau tekan nombornya). Kemudian <em>lawan</em> yang memilih ceper <em>Sasaran</em> (AI memilih sendiri; jika anda lawan, anda yang klik).</li>
           <li><b>Tindihan</b> — <em>Kapal Terbang</em> (2) &amp; <em>Bunga</em> (4): klik tepat di titik tengah tindihan. <em>Jamban</em> (3): tembak melalui celah dua tiang tanpa menyentuhnya.</li>
           <li><b>Tembak</b> — Laras arah (anak panah / tetikus / <kbd>←</kbd><kbd>→</kbd>), seret <em>Tangan Penghadang</em> ke belakang sasaran, kemudian tekan <kbd>Space</kbd> bila bar kuasa sesuai.</li>
@@ -107,6 +113,7 @@
     <button id="btnLeft" title="Putar kiri">◀</button>
     <button id="btnFire" class="big">JENTIK! (Space)</button>
     <button id="btnRight" title="Putar kanan">▶</button>
+    <button id="btnSkip" class="hidden" title="Teruskan tanpa bawa keluar">Langkau ▶</button>
   </div>
 
   <footer>Jam code: <code>xsolla-game-jam-28-nov</code></footer>
@@ -117,6 +124,7 @@
 <script src="js/physics.js"></script>
 <script src="js/render.js"></script>
 <script src="js/game.js"></script>
+<script src="js/overlap.js"></script>
 <script src="js/turn.js"></script>
 <script src="js/customize.js"></script>
 <script src="js/main.js"></script>
