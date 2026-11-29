@@ -160,7 +160,7 @@ function startAim() {
     G.handWarn = false;
   }
   setState('AIM', 'FASA 4 — MENEMBAK',
-    G.turn === 0 ? 'Larras (tetikus/◀▶), seret ✋, SPACE bila kuasa sesuai' : 'Lawan membidik...');
+    G.turn === 0 ? 'Laras (tetikus/◀▶), seret ✋, SPACE bila kuasa sesuai' : 'Lawan membidik...');
 }
 
 function updateAim(dt) {

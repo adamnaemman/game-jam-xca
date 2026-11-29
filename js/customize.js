@@ -15,9 +15,16 @@ const CU = {
 
   close(save) {
     if (save) {
-      const changed = this.draft.arena !== CUSTOM.arena;
-      CUSTOM.arena = this.draft.arena; CUSTOM.skin = this.draft.skin; saveCustom();
-      if (changed) R.board = null; // bina semula latar papan
+      const changedArena = this.draft.arena !== CUSTOM.arena;
+      CUSTOM.arena = this.draft.arena;
+      CUSTOM.skin = this.draft.skin;
+      saveCustom();
+      if (changedArena) R.board = null; // bina semula latar papan
+      // Segerakkan skin & mass pada semua ceper aktif di papan permainan
+      if (typeof G !== 'undefined' && G.phys && G.phys.pieces) {
+        const m = skinOf(CUSTOM.skin).mass;
+        G.phys.pieces.forEach(p => { p.skin = CUSTOM.skin; p.mass = m; });
+      }
     }
     this.open = false;
     cancelAnimationFrame(this.raf);
@@ -48,7 +55,15 @@ const CU = {
       d.innerHTML = '<b>' + it.name + '</b><small>' + it.desc + '</small>' + this.statBars(it.stats) +
         (this.tab === 'skin' ? '<div class="stat"><span>Jisim</span><small>' + it.mass.toFixed(2) + '</small></div>' : '');
       b.appendChild(th); b.appendChild(d);
-      b.addEventListener('click', () => { this.draft[this.tab] = key; this.renderList(); this.resetPreview(); });
+      b.addEventListener('click', () => {
+        this.draft[this.tab] = key;
+        if (this.tab === 'skin' && this.pv) {
+          const m = skinOf(key).mass;
+          this.pv.pieces.forEach(p => { p.skin = key; p.mass = m; });
+        }
+        this.renderList();
+        this.resetPreview();
+      });
       list.appendChild(b);
     }
     this.updateInfo();
@@ -82,9 +97,10 @@ const CU = {
     this.makeBg();
     const P = new Physics({ x0: 6, y0: 6, x1: 354, y1: 194 });
     P.surface = ARENA_CONFIG[this.draft.arena];
-    const r = 16, sk = this.draft.skin;
-    const mk = (id, x, skin) => ({ id, x, y: 100, vx: 0, vy: 0, r, restN: 99, group: null, skin, mass: skinOf(skin).mass });
-    P.pieces = [mk(1, 60, sk), mk(2, 250, 'kicap'), mk(3, 300, 'kicap')];
+    const r = 16, sk = this.draft.skin, m = skinOf(sk).mass;
+    const mk = (id, x) => ({ id, x, y: 100, vx: 0, vy: 0, r, restN: 99, group: null, skin: sk, mass: m });
+    // SEMUA 3 ceper dalam pratonton menggunakan skin yang dipilih
+    P.pieces = [mk(1, 60), mk(2, 240), mk(3, 290)];
     this.pv = P; this.shot = false;
     this.updateInfo();
   },

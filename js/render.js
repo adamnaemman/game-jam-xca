@@ -195,7 +195,7 @@ const R = {
     const off = w.stage === 'result' || w.stage === 'ai' && res !== null ? (res === 0 ? 120 : res === 1 ? -26 : 0) : 0;
     for (let i = 0; i < 5; i++) {
       const bob = res === 1 ? Math.sin(G.t * 8 + i) * 4 : 0;
-      this.cap(c, 390 + i * 30, 215 + (i % 2) * 22 + off + bob, CONFIG.R * 0.8, i + 1);
+      this.cap(c, 390 + i * 30, 215 + (i % 2) * 22 + off + bob, CONFIG.R * 0.8, i + 1, null, CUSTOM.skin);
     }
     // bar
     const x0 = 200, bw = 500, y = 400;
@@ -238,7 +238,7 @@ const R = {
       if (p.id === G.bulletId) glow = '#ffd24a';
       else if (p.id === G.targetId && st !== 'PICK' ? true : p.id === G.targetId) glow = '#ff4a3a';
       if (G.gate && G.gate.pillars.indexOf(p.id) >= 0) glow = '#8dff9a';
-      this.cap(c, p.x, p.y, p.r, p.id, glow, p.skin);
+      this.cap(c, p.x, p.y, p.r, p.id, glow, p.skin || CUSTOM.skin);
       if (st === 'PICK' && G.turn === 0 && Math.hypot(G.mouse.x - p.x, G.mouse.y - p.y) < p.r + 6) {
         c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(p.x, p.y, p.r + 6, 0, 6.283); c.stroke();
       }

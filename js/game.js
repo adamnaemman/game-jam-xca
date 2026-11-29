@@ -3,8 +3,7 @@ const $ = id => document.getElementById(id);
 const rand = (a, b) => a + Math.random() * (b - a);
 const speedFor = p => CONFIG.SPEED_MIN + p * (CONFIG.SPEED_MAX - CONFIG.SPEED_MIN);
 const launchSpeed = (p, power) => speedFor(power) / (p.mass || 1); // ceper berat lebih perlahan
-const applySkin = (p, key) => { if (p) { p.skin = key; p.mass = skinOf(key).mass; } };
-const NAMES =['ANDA', 'LAWAN'];
+const NAMES = ['ANDA', 'LAWAN'];
 
 const G = {
   state: 'MENU', t: 0, stateT: 0, shake: 0, particles: [], timers: [],
@@ -164,7 +163,8 @@ function startScatter() {
   const nAnch = k > 1 ? 1 + CONFIG.PIECES - k : CONFIG.PIECES;
   const anchors = sampleAnchors(nAnch);
   const ids = [1, 2, 3, 4, 5].sort(() => Math.random() - 0.5);
-  const add = (x, y, group) => P.pieces.push({ id: ids.pop(), x, y, vx: 0, vy: 0, r, restN: 99, group: group || null, skin: 'kicap', mass: 1 });
+  const sk = CUSTOM.skin, m = skinOf(sk).mass;
+  const add = (x, y, group) => P.pieces.push({ id: ids.pop(), x, y, vx: 0, vy: 0, r, restN: 99, group: group || null, skin: sk, mass: m });
   let i = 0;
   if (k > 1) {
     const c = anchors[i++], a = Math.random() * 6.283;
@@ -198,6 +198,7 @@ function endRound() {
 // sasaran terbaik: jauh dari halangan di garisan tembakan, sederhana dekat
 function bestTarget(bid) {
   const P = G.phys.pieces, b = G.phys.get(bid);
+  if (!b) return P.find(t => t.id !== bid)?.id || 0;
   let best = null, bs = -1e9;
   for (const t of P) {
     if (t.id === bid) continue;
@@ -212,17 +213,16 @@ function bestTarget(bid) {
     const s = Math.min(clear, 200) - len * 0.15;
     if (s > bs) { bs = s; best = t; }
   }
-  return best.id;
+  return best ? best.id : (P.find(t => t.id !== bid)?.id || 0);
 }
 
 function choosePeluru(id) {
   if (G.state !== 'PICK' || !G.phys.get(id)) return;
   G.bulletId = id;
   G.targetId = bestTarget(id);
-  // peluru memakai skin penembak; ceper lain di papan = Kicap biasa
-  const sk = G.turn === 0 ? CUSTOM.skin : CUSTOM.aiSkin;
-  G.phys.pieces.forEach(p => applySkin(p, 'kicap'));
-  applySkin(G.phys.get(id), sk);
+  // Kekalkan skin seragam pada semua ceper
+  const sk = CUSTOM.skin, m = skinOf(sk).mass;
+  G.phys.pieces.forEach(p => { p.skin = sk; p.mass = m; });
   SFX.click();
   G.clusters = findClusters(G.phys.pieces, CONFIG.OVERLAP_THRESHOLD);
   toast('Peluru <b>' + id + '</b> (' + skinOf(sk).short + ') → Sasaran <b>' + G.targetId + '</b>', '', 1.1);
