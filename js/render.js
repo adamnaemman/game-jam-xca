@@ -187,7 +187,7 @@ const R = {
 
   drawWeigh(c) {
     const w = G.w; if (!w) return;
-    this.text(c, 'TIMBANG CEPER', 450, 100, 26, '#e6b84a');
+    this.text(c, 'TOSS THE CAPS', 450, 100, 26, '#e6b84a');
     // tapak tangan
     c.fillStyle = '#e0a878'; c.beginPath(); c.ellipse(450, 235, 120, 72, 0, 0, 6.283); c.fill();
     c.fillStyle = 'rgba(0,0,0,.12)'; c.beginPath(); c.ellipse(450, 245, 100, 52, 0, 0, 6.283); c.fill();
@@ -205,8 +205,8 @@ const R = {
     c.fillStyle = '#e6b84a'; c.fillRect(x0 + bw * (0.5 - 0.06), y, bw * 0.12, 28);
     const mx = x0 + bw * w.pos;
     c.fillStyle = '#fff'; c.fillRect(mx - 3, y - 12, 6, 52);
-    this.text(c, 'Emas = Lekat (2)   Hijau = Sambut (1)   Merah = Jatuh (0)', 450, 450, 14);
-    this.text(c, 'ANDA: ' + (w.res[0] === null ? '-' : w.res[0]) + '     LAWAN: ' + (w.res[1] === null ? '-' : w.res[1]), 450, 490, 22, '#e6b84a');
+    this.text(c, 'Gold = Stuck (2)   Green = Caught (1)   Red = Dropped (0)', 450, 450, 14);
+    this.text(c, 'YOU: ' + (w.res[0] === null ? '-' : w.res[0]) + '     OPPONENT: ' + (w.res[1] === null ? '-' : w.res[1]), 450, 490, 22, '#e6b84a');
     if (w.msg) this.text(c, w.msg, 450, 345, 20, '#8dff9a');
   },
 
@@ -222,7 +222,7 @@ const R = {
       c.beginPath(); c.arc(h.x, h.y, h.r, 0, 6.283); c.fill(); c.stroke();
       c.font = '38px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000';
       c.fillText('✋', h.x, h.y + 2);
-      if (G.handWarn) this.text(c, 'TERLALU HAMPIR!', h.x, h.y - h.r - 10, 13, '#ff5a4a');
+      if (G.handWarn) this.text(c, 'TOO CLOSE!', h.x, h.y - h.r - 10, 13, '#ff5a4a');
     }
     for (const p of [...P].sort((a, b) => (a.top ? 1 : 0) - (b.top ? 1 : 0))) {
       let glow = null;
@@ -230,7 +230,7 @@ const R = {
       else if (p.id === G.targetId) glow = '#ff4a3a';
       if (G.gate && G.gate.pillars.indexOf(p.id) >= 0) glow = '#8dff9a';
       this.cap(c, p.x, p.y, p.r, p.id, glow, p.skin || CUSTOM.skin);
-      if (p.top) this.text(c, 'ATAS', p.x, p.y + p.r + 12, 11, '#8dff9a');
+      if (p.top) this.text(c, 'TOP', p.x, p.y + p.r + 12, 11, '#8dff9a');
       if (humanCanPick() && Math.hypot(G.mouse.x - p.x, G.mouse.y - p.y) < p.r + 6 && p.id !== G.bulletId) {
         c.strokeStyle = st === 'DISCARD' ? '#ff7a6a' : '#fff'; c.lineWidth = 3;
         c.beginPath(); c.arc(p.x, p.y, p.r + 6, 0, 6.283); c.stroke();
@@ -240,17 +240,17 @@ const R = {
         c.beginPath(); c.arc(p.x, p.y, p.r + 5, 0, 6.283); c.stroke();
       }
     }
-    if (bullet) this.text(c, 'PELURU', bullet.x, bullet.y - bullet.r - 12, 12, '#ffd24a');
+    if (bullet) this.text(c, 'SHOOTER', bullet.x, bullet.y - bullet.r - 12, 12, '#ffd24a');
     if (target && st !== 'RESOLVE' && st !== 'PICK' && st !== 'TAKEOUT') {
       const pulse = 1 + 0.12 * Math.sin(G.t * 8);
       c.strokeStyle = '#ff4a3a'; c.lineWidth = 3;
       c.beginPath(); c.arc(target.x, target.y, (target.r + 8) * pulse, 0, 6.283); c.stroke();
-      this.text(c, 'SASARAN', target.x, target.y - target.r - 14, 12, '#ff7a6a');
+      this.text(c, 'TARGET', target.x, target.y - target.r - 14, 12, '#ff7a6a');
     }
     drawOverlapUI(c);
-    if (st === 'DISCARD') this.text(c, G.turn === 0 ? 'BUANG 1 CEPER — klik satu' : 'Lawan membuang 1 ceper...', 450, 50, 18, '#ff7a6a');
-    if (st === 'PICK') this.text(c, G.turn === 1 ? 'PILIH PELURU untuk lawan — klik satu' : 'Lawan memilih Peluru untuk anda...', 450, 50, 18, '#ffd24a');
-    if (st === 'TARGET') this.text(c, G.targetId ? 'SASARAN DIPILIH' : (G.turn === 1 ? 'PILIH SASARAN untuk lawan — klik satu' : 'Lawan memilih Sasaran...'), 450, 50, 18, '#ff7a6a');
+    if (st === 'DISCARD') this.text(c, G.turn === 0 ? 'DISCARD 1 CAP — click one' : 'Opponent is discarding 1 cap...', 450, 50, 18, '#ff7a6a');
+    if (st === 'PICK') this.text(c, G.turn === 1 ? 'PICK THE SHOOTER for your opponent — click one' : 'Opponent is picking your Shooter...', 450, 50, 18, '#ffd24a');
+    if (st === 'TARGET') this.text(c, G.targetId ? 'TARGET PICKED' : (G.turn === 1 ? 'PICK THE TARGET for your opponent — click one' : 'Opponent is picking the Target...'), 450, 50, 18, '#ff7a6a');
     // anak panah arah + bar kuasa
     if (st === 'AIM' && bullet) {
       const sp = launchSpeed(bullet, G.power), len = Math.max(30, sp / surf().friction);
@@ -268,8 +268,8 @@ const R = {
       gr.addColorStop(0, '#4fbf5a'); gr.addColorStop(0.6, '#e6c84a'); gr.addColorStop(1, '#e64a3a');
       c.fillStyle = gr; c.fillRect(bx, by, bw * G.power, 18);
       c.fillStyle = '#fff'; c.fillRect(bx + bw * G.power - 2, by - 6, 4, 30);
-      this.text(c, 'KUASA', bx - 36, by + 10, 13, '#e6b84a');
-      this.text(c, G.turn === 0 ? 'SPACE = JENTIK' : 'Lawan membidik...', bx + bw + 70, by + 10, 13, '#e6b84a');
+      this.text(c, 'POWER', bx - 36, by + 10, 13, '#e6b84a');
+      this.text(c, G.turn === 0 ? 'SPACE = FLICK' : 'Opponent is aiming...', bx + bw + 70, by + 10, 13, '#e6b84a');
     }
   }
 };

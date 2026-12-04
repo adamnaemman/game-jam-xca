@@ -6,7 +6,7 @@ const $ = id => document.getElementById(id);
 const rand = (a, b) => a + Math.random() * (b - a);
 const speedFor = p => CONFIG.SPEED_MIN + p * (CONFIG.SPEED_MAX - CONFIG.SPEED_MIN);
 const launchSpeed = (p, power) => speedFor(power) / (p.mass || 1); // ceper berat lebih perlahan
-const NAMES = ['ANDA', 'LAWAN'];
+const NAMES = ['YOU', 'OPPONENT'];
 
 const G = {
   state: 'MENU', t: 0, stateT: 0, shake: 0, particles: [], timers: [],
@@ -72,10 +72,10 @@ function checkWin() {
   for (let i = 0; i < 2; i++) {
     if (G.score[i] >= G.goal) {
       G.timers = []; G.phys.hand = null;
-      setState('GAMEOVER', 'TAMAT', '');
+      setState('GAMEOVER', 'GAME OVER', '');
       $('toast').className = 'hidden';
-      $('goTitle').textContent = i === 0 ? 'ANDA MENANG! 🏆' : 'LAWAN MENANG';
-      $('goScore').textContent = 'Markah akhir  Anda ' + G.score[0] + ' : ' + G.score[1] + ' Lawan';
+      $('goTitle').textContent = i === 0 ? 'YOU WIN! 🏆' : 'OPPONENT WINS';
+      $('goScore').textContent = 'Final score  You ' + G.score[0] + ' : ' + G.score[1] + ' Opponent';
       i === 0 ? SFX.win() : SFX.lose();
       return true;
     }
@@ -87,7 +87,7 @@ function checkWin() {
 function startWeigh() {
   G.phys.clear(); G.gate = null; G.hand = null; G.ovl = null; G.bulletId = 0; G.targetId = 0;
   G.w = { who: 0, stage: 'run', pos: 0, res: [null, null], msg: '', t: 0, aiAt: rand(0.9, 1.7) };
-  setState('WEIGH', 'FASA 1 — TIMBANG CEPER', 'Tekan SPACE / klik bila penanda di zon emas!');
+  setState('WEIGH', 'PHASE 1 — TOSS THE CAPS', 'Press SPACE / click when the marker is in the gold zone!');
   $('turn').textContent = NAMES[0];
 }
 
@@ -108,7 +108,7 @@ function weighPress() {
   w.res[w.who] = res;
   w.stage = 'result';
   w.t = 0;
-  w.msg = NAMES[w.who] + ': ' + (res === 2 ? 'Lekat di belakang tapak tangan! +2' : res === 1 ? 'Sambut lambungan kedua! +1' : 'Semua jatuh! 0 mata');
+  w.msg = NAMES[w.who] + ': ' + (res === 2 ? 'Stuck on the back of the hand! +2' : res === 1 ? 'Caught the second toss! +1' : 'All dropped! 0 points');
   G.score[w.who] += res;
   res === 0 ? SFX.drop() : SFX.catchSound(res);
   updateHud();
@@ -126,13 +126,13 @@ function weighNext() {
     return;
   }
   if (w.res[0] === w.res[1]) { // seri: timbang semula
-    toast('Seri! Timbang semula', '', 1.4);
+    toast('Tie! Toss again', '', 1.4);
     w.res = [null, null]; w.who = 0; w.stage = 'run'; w.t = 0; w.msg = '';
     $('turn').textContent = NAMES[0];
     return;
   }
   G.turn = w.res[0] > w.res[1] ? 0 : 1;
-  toast((G.turn === 0 ? 'Anda' : 'Lawan') + ' mula dahulu!', '', 1.4);
+  toast((G.turn === 0 ? 'You go first!' : 'Opponent goes first!'), '', 1.4);
   later(1.2, startScatter);
 }
 
@@ -186,13 +186,15 @@ function startScatter() {
   const cl = findClusters(P.pieces, CONFIG.OVERLAP_THRESHOLD);
   if (cl.some(c => c.length >= 5) && startFlower()) return; // Bunga: aliran khas 4 langkah (overlap.js)
   if (cl.length) { // ada Kapal Terbang / Jamban / Bunga: terus ke pilihan, tiada ceper dibuang
-    toast('Ada tindihan: <b>' + clusterName(cl[0].length) + '</b><small>Tiada ceper dibuang — terus ke penyelesaian</small>', 'sah', 1.5);
+    toast('Overlap: <b>' + clusterName(cl[0].length) + '</b><small>' + clusterGloss(cl[0].length) + ' — no cap discarded, straight to resolution</small>', 'sah', 1.5);
     nextPick();
   } else startDiscard();
 }
 
 function clusterName(n) { return n === 2 ? 'Kapal Terbang' : n === 3 ? 'Jamban' : 'Bunga'; }
-const PIECE_COUNT_TXT = { 2: '2 ceper', 3: '3 ceper', 4: '4 ceper', 5: '4 bawah + 1 atas' };
+const PIECE_COUNT_TXT = { 2: '2 caps', 3: '3 caps', 4: '4 caps', 5: '4 bottom + 1 top' };
+// English explanation of each formation (used only in intro toasts)
+function clusterGloss(n) { return n === 2 ? 'Airplane: 2 caps' : n === 3 ? 'Gate: 3 caps' : 'Flower: 4 caps + 1 on top'; }
 
 // pemain boleh klik ceper pada keadaan semasa? (DISCARD/TAKEOUT: pemain aktif; PICK & TARGET: LAWAN pemain aktif)
 function humanCanPick() {
@@ -216,10 +218,10 @@ function startDiscard(mode) {
   const bunga = mode === 'bunga';
   G.bulletId = 0; G.targetId = 0; G.hand = null; G.gate = null; G.ovl = null; G.clusters = [];
   G.settle = null; G.ovlDone = false;
-  setState('DISCARD', bunga ? 'FASA 3 — BUNGA · 4/4 BUANG 1 (TINGGAL 4)' : 'FASA 2 — BUANG 1 CEPER',
-    G.turn === 0 ? 'Tiada tindihan — klik satu ceper untuk dibuang (atau tekan nombornya)' + (bunga ? ', tinggal 4' : '')
-                 : 'Tiada tindihan — lawan membuang 1 ceper...');
-  toast('Tiada tindihan<small>' + NAMES[G.turn] + ' mesti buang 1 ceper dahulu' + (bunga ? ' — tinggal 4 ceper' : '') + '</small>', '', 1.6);
+  setState('DISCARD', bunga ? 'PHASE 3 — BUNGA · 4/4 DISCARD 1 (4 LEFT)' : 'PHASE 2 — DISCARD 1 CAP',
+    G.turn === 0 ? 'No overlap — click a cap to discard it (or press its number)' + (bunga ? ', leaving 4' : '')
+                 : 'No overlap — opponent is discarding 1 cap...');
+  toast('No overlap<small>' + NAMES[G.turn] + ' must discard 1 cap first' + (bunga ? ' — 4 caps left' : '') + '</small>', '', 1.6);
   if (G.turn === 1) later(1.4, aiDiscard);
 }
 
@@ -229,8 +231,8 @@ function discardPiece(id) {
   G.phys.pieces = G.phys.pieces.filter(q => q.id !== id);
   burst(p.x, p.y, 16, '#ff7a6a');
   SFX.thud(0.8);
-  setState('RESOLVE', 'CEPER DIBUANG', NAMES[G.turn] + ' membuang ceper ' + id + (G.phys.pieces.length === 4 ? ' — tinggal 4, main seperti biasa' : ''));
-  toast('Ceper <b>' + id + '</b> dibuang', '', 1.2);
+  setState('RESOLVE', 'CAP DISCARDED', 'Cap ' + id + ' discarded by ' + NAMES[G.turn] + (G.phys.pieces.length === 4 ? ' — 4 left, play on as usual' : ''));
+  toast('Cap <b>' + id + '</b> discarded', '', 1.2);
   later(1.3, () => { if (G.state === 'RESOLVE') nextPick(); });
 }
 
@@ -246,16 +248,16 @@ function nextPick() {
   G.bulletId = 0; G.targetId = 0; G.hand = null; G.gate = null; G.ovl = null; G.clusters = [];
   G.ovlDone = false; G.flower = false; G.settle = null;
   if (beginOverlap()) return; // tindihan diselesaikan TERLEBIH DAHULU; Peluru & Sasaran dipilih selepas itu
-  setState('PICK', 'FASA 2 — LAWAN PILIH PELURU', G.turn === 1
-    ? 'Giliran LAWAN menjentik — anda pilih ceper PELURU untuknya (klik atau tekan nombor)'
-    : 'Lawan memilih ceper PELURU untuk anda...');
+  setState('PICK', 'PHASE 2 — OPPONENT PICKS SHOOTER', G.turn === 1
+    ? 'Opponent\'s turn to flick — you pick the SHOOTER cap for them (click or press a number)'
+    : 'Opponent is picking your SHOOTER cap...');
   if (G.turn === 0) later(1.3, aiPick); // AI ialah lawan bila pemain aktif
 }
 
 function endRound() {
   G.round++;
   G.phys.clear();
-  toast('Pusingan selesai!<small>Timbang ceper semula</small>', 'sah', 1.6);
+  toast('Round over!<small>Toss the caps again</small>', 'sah', 1.6);
   later(1.8, startWeigh);
 }
 
@@ -281,8 +283,8 @@ function choosePeluru(id) {
   G.phys.pieces.forEach(p => { p.skin = sk; p.mass = m; });
   SFX.click();
   const opp = NAMES[1 - G.turn];
-  $('hint').textContent = opp + ' menetapkan Peluru ' + id + ' untuk ' + NAMES[G.turn];
-  toast('Peluru <b>' + id + '</b><small>ditetapkan oleh ' + opp + ' untuk ' + NAMES[G.turn] + '</small>', '', 1.1);
+  $('hint').textContent = 'Shooter ' + id + ' set for ' + NAMES[G.turn] + ' by ' + opp;
+  toast('Shooter <b>' + id + '</b><small>set by ' + opp + ' for ' + NAMES[G.turn] + '</small>', '', 1.1);
   startTarget();
 }
 
@@ -290,19 +292,19 @@ function choosePeluru(id) {
 function startTarget() {
   const opp = 1 - G.turn;
   G.targetId = 0;
-  setState('TARGET', 'FASA 2 — LAWAN PILIH SASARAN',
-    opp === 0 ? 'Lawan menembak — anda pilih ceper SASARAN untuknya (klik atau tekan nombor)' : 'Lawan memilih ceper Sasaran...');
+  setState('TARGET', 'PHASE 2 — OPPONENT PICKS TARGET',
+    opp === 0 ? 'Opponent is shooting — you pick the TARGET cap for them (click or press a number)' : 'Opponent is picking the Target cap...');
   if (opp === 1) later(1.3, aiTarget);
 }
 
 function chooseTarget(id) {
   if (G.state !== 'TARGET' || G.targetId || !G.phys.get(id)) return;
-  if (id === G.bulletId) { toast('Peluru tidak boleh jadi Sasaran', '', 1); return; }
+  if (id === G.bulletId) { toast('The Shooter can\'t be the Target', '', 1); return; }
   G.targetId = id;
   SFX.click();
   const opp = 1 - G.turn;
-  $('hint').textContent = NAMES[opp] + ' memilih Sasaran ' + id;
-  toast('Peluru <b>' + G.bulletId + '</b> → Sasaran <b>' + id + '</b><small>ditetapkan oleh ' + NAMES[opp] + ' untuk ' + NAMES[G.turn] + '</small>', '', 1.3);
+  $('hint').textContent = 'Target ' + id + ' picked by ' + NAMES[opp];
+  toast('Shooter <b>' + G.bulletId + '</b> → Target <b>' + id + '</b><small>set by ' + NAMES[opp] + ' for ' + NAMES[G.turn] + '</small>', '', 1.3);
   later(1.2, () => { if (G.state === 'TARGET') startAim(); });
 }
 

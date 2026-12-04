@@ -19,10 +19,10 @@ const CONFIG = {
   JAMBAN_LAT: 108,       // anjakan sisi garisan depan-belakang supaya boleh melepasi 3 ceper tengah
   // jari pemain untuk menekan Kapal Terbang / Bunga: ideal = kekuatan tekanan yang tepat, tol = lebar zon sah
   FINGERS: [
-    { name: 'Telunjuk', ideal: 0.55, tol: 0.15, level: 'Mudah' },
-    { name: 'Jari Hantu', ideal: 0.72, tol: 0.12, level: 'Sederhana' },
-    { name: 'Jari Manis', ideal: 0.42, tol: 0.10, level: 'Sukar' },
-    { name: 'Kelingking', ideal: 0.30, tol: 0.08, level: 'Paling sukar' }
+    { name: 'Index', ideal: 0.55, tol: 0.15, level: 'Easy' },
+    { name: 'Middle', ideal: 0.72, tol: 0.12, level: 'Medium' },
+    { name: 'Ring', ideal: 0.42, tol: 0.10, level: 'Hard' },
+    { name: 'Pinky', ideal: 0.30, tol: 0.08, level: 'Hardest' }
   ],
   FLIGHT_TIMEOUT: 9
 };
@@ -32,38 +32,38 @@ const CONFIG = {
 // stats = [label, 0..1] untuk bar paparan di menu Customize
 const ARENA_CONFIG = {
   mengkuang: {
-    name: 'Tikar Mengkuang', desc: 'Anyaman buluh tradisional. Seimbang & terkawal.',
+    name: 'Mengkuang Mat', desc: 'Traditional woven mat. Balanced & controlled.',
     friction: 1.8, wallRest: 0.55, pieceRest: 0.85, roughness: 0,
-    stats: [['Geseran', 0.5], ['Lantunan', 0.6], ['Kekasaran', 0.05]]
+    stats: [['Friction', 0.5], ['Bounce', 0.6], ['Roughness', 0.05]]
   },
   kopitiam: {
-    name: 'Meja Kopitiam', desc: 'Marmar licin berkilat. Ceper meluncur jauh!',
+    name: 'Kopitiam Table', desc: 'Smooth, glossy marble. Caps slide far!',
     friction: 0.9, wallRest: 0.75, pieceRest: 0.92, roughness: 0,
-    stats: [['Geseran', 0.2], ['Lantunan', 0.9], ['Kekasaran', 0.05]]
+    stats: [['Friction', 0.2], ['Bounce', 0.9], ['Roughness', 0.05]]
   },
   simen: {
-    name: 'Lantai Simen Anjung', desc: 'Simen kasar. Cepat berhenti, lantunan tidak menentu.',
+    name: 'Porch Cement Floor', desc: 'Rough cement. Stops fast, unpredictable bounce.',
     friction: 2.7, wallRest: 0.4, pieceRest: 0.7, roughness: 1,
-    stats: [['Geseran', 0.9], ['Lantunan', 0.4], ['Kekasaran', 0.95]]
+    stats: [['Friction', 0.9], ['Bounce', 0.4], ['Roughness', 0.95]]
   }
 };
 
 // mass = jisim. Kelajuan lancar = speedFor(kuasa) / mass (impuls jentikan tetap)
 const CEPER_SKINS_CONFIG = {
   kicap: {
-    name: 'Tutup Botol Kicap', short: 'Kicap', desc: 'Merah gelap & emas. Jisim sederhana, seimbang.', mass: 1.0,
+    name: 'Soy Sauce Cap', short: 'Soy', desc: 'Dark red & gold. Medium weight, balanced.', mass: 1.0,
     look: { rim: ['#e4e7ea', '#5f656b'], face: ['#5a1a14', '#1c0a08'], accent: '#e6b84a', ink: '#ffd36a', outline: '#000', label: 'kicap' },
-    stats: [['Kelajuan', 0.6], ['Berat', 0.6], ['Daya Rempuh', 0.6]]
+    stats: [['Speed', 0.6], ['Weight', 0.6], ['Impact', 0.6]]
   },
   sos: {
-    name: 'Tutup Botol Sos', short: 'Sos', desc: 'Merah terang. Berat — sukar dilancar, tapi merempuh kuat.', mass: 1.35,
+    name: 'Ketchup Cap', short: 'Ketchup', desc: 'Bright red. Heavy: hard to launch, hits hard.', mass: 1.35,
     look: { rim: ['#f0f2f4', '#8e959b'], face: ['#ff4b36', '#b3160c'], accent: '#ffe14a', ink: '#ffffff', outline: '#6b0a04', label: 'sos' },
-    stats: [['Kelajuan', 0.45], ['Berat', 0.9], ['Daya Rempuh', 0.95]]
+    stats: [['Speed', 0.45], ['Weight', 0.9], ['Impact', 0.95]]
   },
   oren: {
-    name: 'Tutup Botol Oren', short: 'Oren', desc: 'Jingga retro. Ringan & pantas, tapi mudah terpelanting.', mass: 0.75,
+    name: 'Orange Cap', short: 'Orange', desc: 'Retro orange. Light & fast, but easily knocked away.', mass: 0.75,
     look: { rim: ['#f4f1ec', '#9aa0a4'], face: ['#ffb03a', '#e06a00'], accent: '#ffffff', accent2: '#1f5fbf', ink: '#ffffff', outline: '#1f4a8f', label: 'oren' },
-    stats: [['Kelajuan', 0.95], ['Berat', 0.35], ['Daya Rempuh', 0.3]]
+    stats: [['Speed', 0.95], ['Weight', 0.35], ['Impact', 0.3]]
   }
 };
 

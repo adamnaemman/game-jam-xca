@@ -25,6 +25,7 @@ kbd{background:#0008;border:1px solid var(--emas);border-radius:4px;padding:0 5p
 .panel{background:linear-gradient(#7a4a22,#3e2310);border:3px solid var(--emas);border-radius:16px;padding:22px 30px;text-align:center;max-width:92%;box-shadow:0 0 30px #000}
 .panel.wide{max-width:620px;text-align:left;font-size:14px}
 .panel.wide ol{padding-left:20px;line-height:1.45}
+#howto .panel{margin:auto}
 .panel h1{margin:0;font-size:64px;letter-spacing:10px;color:var(--emas);text-shadow:3px 3px 0 #000}
 .panel h2{margin:0 0 8px;color:var(--emas)}
 .tag{margin:2px 0 8px;font-style:italic}

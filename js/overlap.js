@@ -51,8 +51,8 @@ function startFlower() {
   cl.forEach(p => { p.group = 'C'; p.vx = 0; p.vy = 0; p.restN = 99; });
   G.flower = true; G.settle = null; G.bulletId = 0; G.targetId = 0; G.hand = null; G.gate = null; G.clusters = [];
   const o = G.ovl = { kind: 'press', stage: 'arrange', name: 'Bunga', n: cl.length, ids: cl.map(p => p.id), cx, cy, rad: r * 2.2, t: 0, finger: -1, pw: 0, aiAt: rand(1.0, 1.8) };
-  setState('OVERLAP', 'FASA 3 — BUNGA · 1/4 SUSUNAN', 'Susunan bunga: 4 ceper di bawah + 1 ceper di atasnya');
-  toast('BUNGA!<small>4 ceper di bawah + 1 di atasnya — lawan pilih jari anda</small>', '', 1.8);
+  setState('OVERLAP', 'PHASE 3 — BUNGA · 1/4 ARRANGE', 'Flower arrangement: 4 caps on the bottom + 1 cap on top');
+  toast('BUNGA (Flower)!<small>4 caps on the bottom + 1 on top — your opponent picks your finger</small>', '', 1.8);
   later(2.0, () => { if (G.state === 'OVERLAP' && G.ovl === o && o.stage === 'arrange') beginFingerStage(o); });
   return true;
 }
@@ -60,8 +60,8 @@ function startFlower() {
 function beginFingerStage(o) {
   o.stage = 'finger'; o.t = 0;
   const opp = NAMES[1 - G.turn];
-  setState('OVERLAP', 'FASA 3 — ' + o.name.toUpperCase() + ' · ' + (G.flower ? '2/4 ' : '') + 'PILIH JARI',
-    G.turn === 1 ? 'Pilih jari untuk LAWAN menekan ' + o.name + ' (klik kotak atau tekan 1–4)' : opp + ' memilih jari anda untuk menekan ' + o.name + '...');
+  setState('OVERLAP', 'PHASE 3 — ' + o.name.toUpperCase() + ' · ' + (G.flower ? '2/4 ' : '') + 'PICK FINGER',
+    G.turn === 1 ? 'Pick a finger for OPPONENT to press ' + o.name + ' (click a box or press 1–4)' : opp + ' is picking your finger to press ' + o.name + '...');
 }
 
 // ---------- Kapal Terbang / Bunga ----------
@@ -80,9 +80,9 @@ function pickFinger(i) {
   o.finger = i; o.stage = 'press'; o.t = 0; o.pw = 0; o.aiPressAt = rand(1.0, 1.8);
   const f = CONFIG.FINGERS[i];
   SFX.click();
-  setState('OVERLAP', 'FASA 3 — ' + o.name.toUpperCase() + ' · ' + (G.flower ? '2/4 ' : '') + 'TEKAN (' + f.name + ')',
-    G.turn === 0 ? 'Tekan SPACE / klik bila penanda di zon hijau (kekuatan tepat)' : 'Lawan menekan dengan ' + f.name + '...');
-  toast(NAMES[1 - G.turn] + ' pilih <b>' + f.name + '</b><small>' + f.level + ' — zon tekanan ' + Math.round(fingerTol(o) * 200) + '%</small>', '', 1.3);
+  setState('OVERLAP', 'PHASE 3 — ' + o.name.toUpperCase() + ' · ' + (G.flower ? '2/4 ' : '') + 'PRESS (' + f.name + ')',
+    G.turn === 0 ? 'Press SPACE / click when the marker is in the green zone (exact strength)' : 'Opponent is pressing with ' + f.name + '...');
+  toast(NAMES[1 - G.turn] + ' picked <b>' + f.name + '</b><small>' + f.level + ' — press zone ' + Math.round(fingerTol(o) * 200) + '%</small>', '', 1.3);
 }
 
 function aiFinger() { // AI sebagai lawan: kerap pilih jari yang lebih sukar
@@ -106,7 +106,7 @@ function applyPress() {
   const f = CONFIG.FINGERS[o.finger], tol = fingerTol(o), pw = o.pw;
   o.stage = 'done';
   if (Math.abs(pw - f.ideal) > tol) {
-    garip((pw < f.ideal ? 'Tekanan terlalu lemah' : 'Tekanan terlalu kuat') + ' — ' + o.name + ' tidak terpisah');
+    garip((pw < f.ideal ? 'Press too weak' : 'Press too strong') + ' — ' + o.name + ' did not separate');
     return;
   }
   if (o.n >= 5) { spreadFlower(o, pw, f); return; }
@@ -131,7 +131,7 @@ function applyPress() {
   burst(o.cx, o.cy, 18, '#8dff9a');
   SFX.clink(0.4 + pw * 0.5);
   G.ovlDone = true;
-  toast(o.name + ' terpisah!<small>' + f.name + ' · tekanan ' + Math.round(pw * 100) + '%</small>', 'sah', 1.0);
+  toast(o.name + ' separated!<small>' + f.name + ' · press ' + Math.round(pw * 100) + '%</small>', 'sah', 1.0);
   later(1.1, runNextCluster);
 }
 
@@ -149,7 +149,7 @@ function updateOverlap(dt) {
       const ok = Math.random() < (tol >= 0.14 ? 0.9 : tol >= 0.11 ? 0.8 : tol >= 0.09 ? 0.65 : 0.5);
       o.pw = Math.max(0, Math.min(1, f.ideal + (ok ? rand(-0.5, 0.5) * tol : (Math.random() < 0.5 ? -1 : 1) * tol * 1.7)));
       applyPress();
-    } else if (G.turn === 0 && o.t > 10) { o.stage = 'done'; garip('Masa tamat — ' + o.name + ' tidak terpisah'); }
+    } else if (G.turn === 0 && o.t > 10) { o.stage = 'done'; garip('Time is up — ' + o.name + ' did not separate'); }
   }
 }
 
@@ -167,8 +167,8 @@ function spreadFlower(o, pw, f) {
   G.settle = { t: 0 };
   burst(o.cx, o.cy, 18, '#8dff9a');
   SFX.clink(0.4 + pw * 0.5);
-  setState('SETTLE', 'FASA 3 — BUNGA · 3/4 SERAKAN', 'Ceper bergerak — menunggu semua berhenti (rest state) dan semak tindihan...');
-  toast('Bunga terserak!<small>' + f.name + ' · tekanan ' + Math.round(pw * 100) + '%</small>', 'sah', 1.2);
+  setState('SETTLE', 'PHASE 3 — BUNGA · 3/4 SCATTER', 'Caps are moving — waiting for all to stop, then checking for overlaps...');
+  toast('Bunga scattered!<small>' + f.name + ' · press ' + Math.round(pw * 100) + '%</small>', 'sah', 1.2);
 }
 
 function updateSettle(dt) {
@@ -190,7 +190,7 @@ function updateSettle(dt) {
 function settleDone() {
   const cl = findClusters(G.phys.pieces, CONFIG.OVERLAP_THRESHOLD);
   if (!cl.length) { startDiscard('bunga'); return; } // tiada tindihan: buang 1 ceper (wajib)
-  toast('Masih bertindih!<small>Tekan lagi</small>', '', 1.2);
+  toast('Still overlapping!<small>Press again</small>', '', 1.2);
   startPress(cl[0]);
 }
 
@@ -216,17 +216,17 @@ function startJamban(c) {
   G.bulletId = front.id; G.targetId = back.id;
   G.gate = { pillars: c.map(p => p.id), frontId: front.id, backId: back.id, cx, cy, D, Rc, sx, sy };
   G.ovl = { kind: 'jamban', name: 'Jamban', t: 0 };
-  setState('OVERLAP', 'FASA 3 — JAMBAN',
-    'Jentik ceper ' + front.id + ' (depan) kena ceper ' + back.id + ' (belakang) tanpa langgar 3 ceper tengah');
-  toast('JAMBAN!<small>Jentik ceper ' + front.id + ' (depan) kena ceper ' + back.id + ' (belakang), sejengkal dari 3 ceper tengah</small>', '', 1.8);
+  setState('OVERLAP', 'PHASE 3 — JAMBAN (GATE)',
+    'Flick cap ' + front.id + ' (front) to hit cap ' + back.id + ' (back) without touching the 3 middle caps');
+  toast('JAMBAN (Gate)!<small>Flick cap ' + front.id + ' (front) to hit cap ' + back.id + ' (back), one span (Jengkal) from the 3 middle caps</small>', '', 1.8);
   later(2.0, runNextCluster);
   return true;
 }
 
 function jambanSuccess() {
   G.phys.hand = null; G.hand = null; G.gate = null; G.flight = null;
-  setState('RESOLVE', 'JAMBAN BERJAYA!', NAMES[G.turn] + ' melepasi 3 ceper tengah — ceper diserak semula');
-  toast('JAMBAN BERJAYA!<small>Ceper diserak semula</small>', 'sah', 1.4);
+  setState('RESOLVE', 'JAMBAN CLEARED!', NAMES[G.turn] + ' passed the 3 middle caps — caps re-scattered');
+  toast('JAMBAN CLEARED!<small>Caps re-scattered</small>', 'sah', 1.4);
   SFX.sah();
   later(1.5, () => {
     if (G.state !== 'RESOLVE') return;
@@ -246,9 +246,9 @@ function startTakeout(next) {
   G.takeNext = next; G.ovl = null; G.ovlDone = false;
   if (!takeEligible().length) { finishTakeout(); return; }
   const id = ++G.takeId;
-  setState('TAKEOUT', 'FASA 3 — BAWA KELUAR 1 CEPER',
-    G.turn === 0 ? 'Tiada tindihan lagi — klik 1 ceper untuk dibawa keluar, atau Langkau' : 'Lawan memilih ceper untuk dibawa keluar...');
-  toast('Tiada lagi tindihan<small>' + NAMES[G.turn] + ' boleh bawa keluar 1 ceper</small>', '', 1.5);
+  setState('TAKEOUT', 'PHASE 3 — TAKE OUT 1 CAP',
+    G.turn === 0 ? 'No more overlaps — click 1 cap to take it out, or Skip' : 'Opponent is choosing a cap to take out...');
+  toast('No more overlaps<small>' + NAMES[G.turn] + ' may take out 1 cap</small>', '', 1.5);
   if (G.turn === 1) later(1.6, aiTakeout);
   else later(12, () => { if (G.state === 'TAKEOUT' && G.takeId === id) skipTakeout(); });
 }
@@ -258,14 +258,14 @@ function takeoutPiece(pid) {
   const p = G.phys.get(pid);
   G.phys.pieces = G.phys.pieces.filter(q => q.id !== pid);
   burst(p.x, p.y, 16, '#ffd24a'); SFX.thud(0.7);
-  setState('RESOLVE', 'CEPER DIBAWA KELUAR', NAMES[G.turn] + ' membawa keluar ceper ' + pid);
-  toast('Ceper <b>' + pid + '</b> dibawa keluar', '', 1.1);
+  setState('RESOLVE', 'CAP TAKEN OUT', 'Cap ' + pid + ' taken out by ' + NAMES[G.turn]);
+  toast('Cap <b>' + pid + '</b> taken out', '', 1.1);
   later(1.2, () => { if (G.state === 'RESOLVE') finishTakeout(); });
 }
 
 function skipTakeout() {
   if (G.state !== 'TAKEOUT') return;
-  toast('Tiada ceper dibawa keluar', '', 0.9);
+  toast('No cap taken out', '', 0.9);
   finishTakeout();
 }
 
@@ -293,21 +293,21 @@ function drawOverlapUI(c) {
       c.beginPath(); c.moveTo(x1, y); c.lineTo(x2, y);
       [x1, x2].forEach(x => { c.moveTo(x, y - 8); c.lineTo(x, y + 8); });
       c.stroke();
-      R.text(c, '1 JENGKAL', (x1 + x2) / 2, y + 18, 13, '#ffd24a');
-      R.text(c, 'DEPAN', f.x, f.y - r - 12, 12, '#ffd24a');
-      R.text(c, 'BELAKANG', b.x, b.y - r - 12, 12, '#ff7a6a');
-      R.text(c, '3 CEPER TENGAH — JANGAN LANGGAR', g.cx, g.cy + (g.sy > 0 ? -g.Rc - 22 : g.Rc + 26), 12, '#8dff9a');
+      R.text(c, '1 JENGKAL (SPAN)', (x1 + x2) / 2, y + 18, 13, '#ffd24a');
+      R.text(c, 'FRONT', f.x, f.y - r - 12, 12, '#ffd24a');
+      R.text(c, 'BACK', b.x, b.y - r - 12, 12, '#ff7a6a');
+      R.text(c, '3 MIDDLE CAPS — DO NOT TOUCH', g.cx, g.cy + (g.sy > 0 ? -g.Rc - 22 : g.Rc + 26), 12, '#8dff9a');
     }
   }
   if (st === 'OVERLAP' && o && o.kind === 'press') {
     const pulse = 1 + 0.1 * Math.sin(G.t * 7);
     c.strokeStyle = '#8dff9a'; c.lineWidth = 3; c.setLineDash([6, 6]);
     c.beginPath(); c.arc(o.cx, o.cy, (o.rad + 22) * pulse, 0, 6.283); c.stroke(); c.setLineDash([]);
-    R.text(c, o.name.toUpperCase() + (o.n >= 4 ? ' (4 BAWAH + 1 ATAS)' : ''), o.cx, o.cy - o.rad - 40, 18, '#8dff9a');
-    if (o.stage === 'arrange') R.text(c, 'SUSUNAN BUNGA: 4 BAWAH + 1 ATAS', 450, 520, 15, '#e6b84a');
+    R.text(c, o.name.toUpperCase() + (o.n >= 4 ? ' (4 BOTTOM + 1 TOP)' : ''), o.cx, o.cy - o.rad - 40, 18, '#8dff9a');
+    if (o.stage === 'arrange') R.text(c, 'BUNGA ARRANGEMENT: 4 BOTTOM + 1 TOP', 450, 520, 15, '#e6b84a');
     else if (o.stage === 'finger') {
       const mine = G.turn === 1;
-      R.text(c, mine ? 'PILIH JARI UNTUK LAWAN (1–4)' : 'LAWAN MEMILIH JARI ANDA...', 450, 520, 14, '#e6b84a');
+      R.text(c, mine ? 'PICK A FINGER FOR OPPONENT (1–4)' : 'OPPONENT IS PICKING YOUR FINGER...', 450, 520, 14, '#e6b84a');
       CONFIG.FINGERS.forEach((f, i) => {
         const x = fingerBoxX(i), hov = mine && fingerBoxAt(G.mouse) === i;
         c.fillStyle = hov ? '#4f9a55' : '#3e2310'; c.strokeStyle = '#e6b84a'; c.lineWidth = 2;
@@ -317,18 +317,18 @@ function drawOverlapUI(c) {
       });
     } else if (o.stage === 'press' || o.stage === 'done') {
       const f = CONFIG.FINGERS[o.finger], tol = fingerTol(o), bx = 250, by = 548, bw = 400;
-      R.text(c, 'JARI: ' + f.name.toUpperCase() + ' (' + f.level + ')', 450, 520, 14, '#e6b84a');
+      R.text(c, 'FINGER: ' + f.name.toUpperCase() + ' (' + f.level + ')', 450, 520, 14, '#e6b84a');
       c.fillStyle = '#2a1608'; c.fillRect(bx - 4, by - 4, bw + 8, 30);
       c.fillStyle = '#7a3a2a'; c.fillRect(bx, by, bw, 22);
       c.fillStyle = '#4fbf5a'; c.fillRect(bx + bw * (f.ideal - tol), by, bw * tol * 2, 22);
       c.fillStyle = '#fff'; c.fillRect(bx + bw * o.pw - 2, by - 8, 4, 38);
-      R.text(c, 'TEKANAN', bx - 44, by + 11, 13, '#e6b84a');
-      R.text(c, G.turn === 0 ? 'SPACE / KLIK = TEKAN' : 'Lawan menekan...', bx + bw + 70, by + 11, 13, '#e6b84a');
+      R.text(c, 'PRESS', bx - 44, by + 11, 13, '#e6b84a');
+      R.text(c, G.turn === 0 ? 'SPACE / CLICK = PRESS' : 'Opponent is pressing...', bx + bw + 70, by + 11, 13, '#e6b84a');
     }
   }
   if (G.flower) drawFlowerSteps(c);
   if (st === 'TAKEOUT') {
-    R.text(c, G.turn === 0 ? 'BAWA KELUAR 1 CEPER — klik satu (atau Langkau)' : 'Lawan memilih ceper untuk dibawa keluar...', 450, 50, 17, '#ffd24a');
+    R.text(c, G.turn === 0 ? 'TAKE OUT 1 CAP — click one (or Skip)' : 'Opponent is choosing a cap to take out...', 450, 50, 17, '#ffd24a');
     takeEligible().forEach(p => {
       c.strokeStyle = 'rgba(255,210,74,' + (0.35 + 0.25 * Math.sin(G.t * 6)) + ')'; c.lineWidth = 2;
       c.beginPath(); c.arc(p.x, p.y, p.r + 5, 0, 6.283); c.stroke();
@@ -346,7 +346,7 @@ function flowerStep() {
 
 function drawFlowerSteps(c) {
   const cur = flowerStep(); if (!cur) return;
-  const labels = ['1 Susun Bunga', '2 Jari & Tekanan', '3 Serakan', '4 Buang 1 (tinggal 4)'];
+  const labels = ['1 Arrange', '2 Finger & Press', '3 Scatter', '4 Discard 1 (4 left)'];
   const xs = [140, 330, 500, 700];
   labels.forEach((t, i) => R.text(c, (i + 1 === cur ? '▶ ' : '') + t, xs[i], 20, 12, i + 1 === cur ? '#ffd24a' : '#9a8a6a'));
 }
