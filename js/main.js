@@ -24,7 +24,7 @@ function startMatch() {
 
 function goMenu() {
   resetMatch();
-  setState('MENU', 'CEPER', 'Permainan tradisional Melayu');
+  setState('MENU', 'CEPER', 'Traditional Malay game');
 }
 
 function canPause() { return G.state !== 'MENU' && G.state !== 'GAMEOVER'; }
@@ -157,5 +157,5 @@ function frame(now) {
 }
 
 fitCanvas();
-setState('MENU', 'CEPER', 'Permainan tradisional Melayu');
+setState('MENU', 'CEPER', 'Traditional Malay game');
 requestAnimationFrame(frame);

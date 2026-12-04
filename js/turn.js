@@ -55,9 +55,9 @@ function startAim() {
     G.angle += err;
     G.handWarn = false;
   }
-  setState('AIM', 'FASA 4 — MENEMBAK',
-    G.gate ? (G.turn === 0 ? 'JAMBAN — larras ke ceper belakang, SPACE bila kuasa sesuai (jangan langgar 3 ceper tengah)' : 'Lawan membidik melalui Jamban...')
-           : (G.turn === 0 ? 'Larras (tetikus/◀▶), seret ✋, SPACE bila kuasa sesuai' : 'Lawan membidik...'));
+  setState('AIM', 'PHASE 4 — SHOOTING',
+    G.gate ? (G.turn === 0 ? 'JAMBAN (GATE) — aim at the back cap, SPACE at the right power (do not touch the 3 middle caps)' : 'Opponent is aiming through the Jamban...')
+           : (G.turn === 0 ? 'Aim (mouse/◀▶), drag ✋, SPACE at the right power' : 'Opponent is aiming...'));
 }
 
 function updateAim(dt) {
@@ -74,14 +74,14 @@ function updateAim(dt) {
 
 function fire() {
   if (G.state !== 'AIM') return;
-  if (G.handWarn && G.hand) { garip('Tangan menyentuh ceper di papan'); return; }
+  if (G.handWarn && G.hand) { garip('Hand touched a cap on the board'); return; }
   const b = G.phys.get(G.bulletId);
   const sp = launchSpeed(b, G.power);
   b.vx = Math.cos(G.angle) * sp; b.vy = Math.sin(G.angle) * sp; b.restN = 0;
   G.phys.hand = G.hand ? { x: G.hand.x, y: G.hand.y, r: G.hand.r } : null;
   G.flight = { t: 0, hit: false, garip: null };
   SFX.flick(G.power);
-  setState('FLIGHT', 'FASA 4 — JENTIKAN!', '');
+  setState('FLIGHT', 'PHASE 4 — FLICK!', '');
 }
 
 function updateFlight(dt) {
@@ -97,7 +97,7 @@ function updateFlight(dt) {
         } else if (mA || mB) {
           if (!f.garip) {
             const ids = [e.a, e.b], mid = G.gate && ids.some(id => G.gate.pillars.includes(id));
-            f.garip = mid ? 'Melanggar ceper tengah Jamban' : 'Terkena ceper ketiga';
+            f.garip = mid ? 'Hit a middle cap of the Jamban' : 'Hit a third cap';
           }
         }
         SFX.clink(e.s / 700);
@@ -115,15 +115,15 @@ function resolveShot() {
   const f = G.flight;
   G.phys.hand = null;
   let reason = f.garip;
-  if (!reason && !f.hit) reason = 'Peluru tersasar langsung';
+  if (!reason && !f.hit) reason = 'Shooter missed completely';
   if (reason) { garip(reason); return; }
   if (G.gate) { jambanSuccess(); return; } // Jamban sah: tiada mata, serak semula
   const P = G.phys;
   P.pieces = P.pieces.filter(p => p.id !== G.bulletId && p.id !== G.targetId);
   G.score[G.turn]++;
   G.hand = null; G.gate = null;
-  setState('RESOLVE', 'SAH!', NAMES[G.turn] + ' +1 mata');
-  toast('SAH! +1 mata', 'sah', 1.3);
+  setState('RESOLVE', 'SAH! (Valid)', NAMES[G.turn] + ' +1 point');
+  toast('SAH! (Valid) +1 point', 'sah', 1.3);
   SFX.sah();
   if (checkWin()) return;
   later(1.5, () => {
@@ -135,8 +135,8 @@ function resolveShot() {
 function garip(reason) {
   G.phys.hand = null; G.hand = null; G.ovl = null; G.flight = null; G.gate = null; G.ovlDone = false; G.flower = false; G.settle = null;
   G.turn = 1 - G.turn;
-  setState('RESOLVE', 'GARIP!', reason);
-  toast('GARIP!<small>' + reason + '</small>', 'garip', 1.7);
+  setState('RESOLVE', 'GARIP! (Foul)', reason);
+  toast('GARIP!<small>(Foul) ' + reason + '</small>', 'garip', 1.7);
   SFX.garip();
   G.shake = 1;
   later(1.9, () => { if (G.state === 'RESOLVE') nextPick(); });

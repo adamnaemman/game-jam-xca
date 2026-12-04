@@ -1,26 +1,26 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="jam-code" content="xsolla-game-jam-28-nov">
-<meta name="description" content="CEPER - permainan tradisional Melayu (tutup botol). Jam code: xsolla-game-jam-28-nov">
-<title>CEPER — xsolla-game-jam-28-nov</title>
+<meta name="description" content="CEPER - a traditional Malay bottle-cap flicking game. Toss, aim and flick your way past the AI.">
+<title>CEPER — Traditional Malay Bottle Cap Game</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-jam-code="xsolla-game-jam-28-nov">
 <div id="app">
 
   <header id="hud">
-    <div class="score" id="scoreP1"><span class="who">ANDA</span><b id="s0">0</b></div>
+    <div class="score" id="scoreP1"><span class="who">YOU</span><b id="s0">0</b></div>
     <div id="center">
       <div id="phase">CEPER</div>
-      <div id="hint">Permainan tradisional Melayu</div>
-      <div id="sub">Sasaran <b id="tgt">12</b> mata · Pusingan <b id="rnd">1</b> · Giliran: <b id="turn">-</b></div>
+      <div id="hint">Traditional Malay game</div>
+      <div id="sub">Target <b id="tgt">12</b> pts · Round <b id="rnd">1</b> · Turn: <b id="turn">-</b></div>
     </div>
-    <div class="score" id="scoreP2"><span class="who">LAWAN</span><b id="s1">0</b></div>
-    <button id="btnPause" class="icon hidden" title="Jeda (P / Esc)" aria-label="Jeda">⏸</button>
-    <button id="btnMute" class="icon" title="Bunyi (M)" aria-label="Mute">🔊</button>
+    <div class="score" id="scoreP2"><span class="who">OPPONENT</span><b id="s1">0</b></div>
+    <button id="btnPause" class="icon hidden" title="Pause (P / Esc)" aria-label="Pause">⏸</button>
+    <button id="btnMute" class="icon" title="Sound (M)" aria-label="Mute">🔊</button>
   </header>
 
   <div id="stage">
@@ -30,42 +30,42 @@
     <div id="menu" class="overlay">
       <div class="panel">
         <h1>CEPER</h1>
-        <p class="tag">Tutup Botol · Permainan Tradisional Melayu</p>
+        <p class="tag">Bottle Cap Flicking · Traditional Malay Game</p>
         <p class="jam">Jam code: <code>xsolla-game-jam-28-nov</code></p>
         <div class="targets">
-          <span>Sasaran mata:</span>
+          <span>Target points:</span>
           <label><input type="radio" name="goal" value="10"> 10</label>
           <label><input type="radio" name="goal" value="12" checked> 12</label>
           <label><input type="radio" name="goal" value="15"> 15</label>
         </div>
         <div class="row">
-          <button id="btnStart" class="big">Mula Bermain</button>
+          <button id="btnStart" class="big">Start Game</button>
           <button id="btnCustom" class="big alt">🎨 Customize</button>
         </div>
-        <button id="btnHow">Cara Bermain</button>
-        <p class="credits">Dibangunkan oleh: <b>Adam Naeman</b> &amp; <b>Ilham Haizi</b></p>
+        <button id="btnHow">How to Play</button>
+        <p class="credits">Developed by: <b>Adam Naeman</b> &amp; <b>Ilham Haizi</b></p>
       </div>
     </div>
 
     <div id="howto" class="overlay hidden">
       <div class="panel wide">
-        <h2>Cara Bermain</h2>
+        <h2>How to Play</h2>
         <ol>
-          <li><b>Timbang Ceper</b> — Tekan <kbd>Space</kbd>/klik bila penanda di zon emas. Lekat = 2 mata, sambut lambungan kedua = 1 mata, jatuh = 0. Timbangan lebih tinggi mula dahulu.</li>
-          <li><b>Urutan</b> — Selepas timbang &amp; serakan, jika ada tindihan, ia diselesaikan <em>terlebih dahulu</em>. Hanya selepas itu lawan memilih Peluru dan Sasaran.</li>
-          <li><b>Buang 1 Ceper</b> — Selepas timbang, jika <em>tiada</em> Kapal Terbang / Jamban / Bunga di papan, pemain yang menang timbang mesti membuang 1 ceper dahulu. Jika ada tindihan, terus ke langkah seterusnya.</li>
-          <li><b>Peluru &amp; Sasaran</b> — Pemain aktif <em>tidak</em> memilih. <em>Lawan</em> yang menetapkan ceper <em>Peluru</em> dan kemudian ceper <em>Sasaran</em> untuknya (AI memilih sendiri; bila AI menjentik, anda yang klik atau tekan nombor). Pada Jamban, pilihan hanya antara 2 ceper di luar 3 ceper tengah.</li>
-          <li><b>Kapal Terbang (2) &amp; Bunga (4 bawah + 1 atas)</b> — Lawan memilih jari anda (Telunjuk mudah … Kelingking paling sukar). Tekan <kbd>Space</kbd>/klik bila penanda di zon hijau (kekuatan tekanan tepat) sehingga ceper terpisah. Tiada serak semula.</li>
-          <li><b>Jamban (3)</b> — 3 ceper di tengah, 1 ceper depan &amp; 1 belakang sejengkal. Jentik ceper depan supaya kena ceper belakang tanpa langgar 3 ceper tengah (jika langgar: GARIP). Jika berjaya, ceper diserak semula.</li>
-          <li><b>Bawa keluar</b> — Bila tiada lagi tindihan, pemain boleh klik 1 ceper untuk dibawa keluar (atau Langkau).</li>
-          <li><b>Tembak</b> — Larras arah (anak panah / tetikus / <kbd>←</kbd><kbd>→</kbd>), seret <em>Tangan Penghadang</em> ke belakang sasaran, kemudian tekan <kbd>Space</kbd> bila bar kuasa sesuai.</li>
-          <li><b>Peluru &amp; Sasaran</b> — Pemain aktif pilih <em>Peluru</em> (klik atau tekan nombornya). Kemudian <em>lawan</em> yang memilih ceper <em>Sasaran</em> (AI memilih sendiri; jika anda lawan, anda yang klik).</li>
-          <li><b>Tindihan</b> — <em>Kapal Terbang</em> (2) &amp; <em>Bunga</em> (4): klik tepat di titik tengah tindihan. <em>Jamban</em> (3): tembak melalui celah dua tiang tanpa menyentuhnya.</li>
-          <li><b>Tembak</b> — Laras arah (anak panah / tetikus / <kbd>←</kbd><kbd>→</kbd>), seret <em>Tangan Penghadang</em> ke belakang sasaran, kemudian tekan <kbd>Space</kbd> bila bar kuasa sesuai.</li>
-          <li><b>GARIP!</b> — Tersasar, terkena ceper ketiga, tangan menyentuh ceper lain, atau gagal tindihan: giliran bertukar.</li>
-          <li><b>Sah</b> — +1 mata dan anda terus bermain. Bila ceper habis, pusingan baru bermula dengan timbang semula.</li>
+          <li><b>Toss the Caps</b> — Press <kbd>Space</kbd>/click when the marker is in the gold zone. Stuck = 2 points, catch the second toss = 1 point, dropped = 0. The higher toss starts first.</li>
+          <li><b>Sequence</b> — After the toss &amp; scatter, if there is an overlap, it is resolved <em>first</em>. Only after that does the opponent choose the Shooter and the Target.</li>
+          <li><b>Discard 1 Cap</b> — After the toss, if there is <em>no</em> Kapal Terbang (Airplane) / Jamban (Gate) / Bunga (Flower) on the board, the player who won the toss must discard 1 cap first. If there is an overlap, go straight to the next step.</li>
+          <li><b>Shooter &amp; Target</b> — The active player does <em>not</em> choose. The <em>opponent</em> sets the <em>Shooter</em> cap and then the <em>Target</em> cap for them (the AI chooses by itself; when the AI flicks, you click or press the number). On a Jamban (Gate), the choice is only between the 2 caps outside the 3 middle caps.</li>
+          <li><b>Kapal Terbang (Airplane) (2) &amp; Bunga (Flower) (4 bottom + 1 top)</b> — The opponent chooses your finger (Index easy … Pinky hardest). Press <kbd>Space</kbd>/click when the marker is in the green zone (exact press strength) until the caps separate. No re-scatter.</li>
+          <li><b>Jamban (Gate) (3)</b> — 3 caps in the middle, 1 cap in front &amp; 1 behind, a span (Jengkal) away. Flick the front cap so that it hits the back cap without hitting the 3 middle caps (if it does: GARIP (Foul)). If successful, the caps are re-scattered.</li>
+          <li><b>Take out</b> — When there are no more overlaps, the player may click 1 cap to take it out (or Skip).</li>
+          <li><b>Shoot</b> — Aim the barrel (arrow / mouse / <kbd>←</kbd><kbd>→</kbd>), drag the <em>Blocking Hand</em> behind the target, then press <kbd>Space</kbd> when the power bar is right.</li>
+          <li><b>Shooter &amp; Target</b> — The active player chooses the <em>Shooter</em> (click or press its number). Then the <em>opponent</em> chooses the <em>Target</em> cap (the AI chooses by itself; if you are the opponent, you click).</li>
+          <li><b>Overlap</b> — <em>Kapal Terbang (Airplane)</em> (2) &amp; <em>Bunga (Flower)</em> (4): click exactly on the center point of the overlap. <em>Jamban (Gate)</em> (3): shoot through the gap between the two pillars without touching them.</li>
+          <li><b>Shoot</b> — Aim the barrel (arrow / mouse / <kbd>←</kbd><kbd>→</kbd>), drag the <em>Blocking Hand</em> behind the target, then press <kbd>Space</kbd> when the power bar is right.</li>
+          <li><b>GARIP (Foul)!</b> — Missed, hit the third cap, hand touches another cap, or failed overlap: the turn changes.</li>
+          <li><b>Sah (Valid)</b> — +1 point and you keep playing. When the caps run out, a new round starts with another toss.</li>
         </ol>
-        <button id="btnHowClose" class="big">Faham</button>
+        <button id="btnHowClose" class="big">Got it</button>
       </div>
     </div>
 
@@ -73,48 +73,48 @@
       <div class="panel wide cust">
         <h2>Customize</h2>
         <div class="tabs">
-          <button id="tabArena" class="tab on">Pilih Arena</button>
-          <button id="tabSkin" class="tab">Pilih Ceper</button>
+          <button id="tabArena" class="tab on">Choose Arena</button>
+          <button id="tabSkin" class="tab">Choose Cap</button>
         </div>
         <div class="cust-body">
           <div id="custList" class="cust-list"></div>
           <div class="cust-side">
             <canvas id="prevCv" width="360" height="200"></canvas>
             <div class="prev-actions">
-              <button id="btnPrevShot">Jentik Ujian</button>
-              <button id="btnPrevReset">Set Semula</button>
+              <button id="btnPrevShot">Test Flick</button>
+              <button id="btnPrevReset">Reset</button>
             </div>
             <div id="custInfo" class="cust-info"></div>
           </div>
         </div>
-        <button id="btnCustomSave" class="big">Simpan &amp; Kembali</button>
+        <button id="btnCustomSave" class="big">Save &amp; Back</button>
       </div>
     </div>
 
     <div id="pause" class="overlay hidden">
       <div class="panel">
-        <h2>Jeda</h2>
-        <button id="btnResume" class="big">Sambung</button>
-        <button id="btnRestart" class="big">Mula Semula</button>
-        <button id="btnPauseMenu" class="big">Menu Utama</button>
+        <h2>Paused</h2>
+        <button id="btnResume" class="big">Resume</button>
+        <button id="btnRestart" class="big">Restart</button>
+        <button id="btnPauseMenu" class="big">Main Menu</button>
       </div>
     </div>
 
     <div id="gameover" class="overlay hidden">
       <div class="panel">
-        <h2 id="goTitle">Tamat</h2>
+        <h2 id="goTitle">Game Over</h2>
         <p id="goScore"></p>
-        <button id="btnAgain" class="big">Main Semula</button>
+        <button id="btnAgain" class="big">Play Again</button>
         <button id="btnMenu">Menu</button>
       </div>
     </div>
   </div>
 
   <div id="controls" class="hidden">
-    <button id="btnLeft" title="Putar kiri">◀</button>
-    <button id="btnFire" class="big">JENTIK! (Space)</button>
-    <button id="btnRight" title="Putar kanan">▶</button>
-    <button id="btnSkip" class="hidden" title="Teruskan tanpa bawa keluar">Langkau ▶</button>
+    <button id="btnLeft" title="Rotate left">◀</button>
+    <button id="btnFire" class="big">FLICK! (Space)</button>
+    <button id="btnRight" title="Rotate right">▶</button>
+    <button id="btnSkip" class="hidden" title="Continue without taking out a cap">Skip ▶</button>
   </div>
 
   <footer>Jam code: <code>xsolla-game-jam-28-nov</code></footer>

@@ -53,7 +53,7 @@ const CU = {
       this.drawThumb(th.getContext('2d'), key);
       const d = document.createElement('div');
       d.innerHTML = '<b>' + it.name + '</b><small>' + it.desc + '</small>' + this.statBars(it.stats) +
-        (this.tab === 'skin' ? '<div class="stat"><span>Jisim</span><small>' + it.mass.toFixed(2) + '</small></div>' : '');
+        (this.tab === 'skin' ? '<div class="stat"><span>Mass</span><small>' + it.mass.toFixed(2) + '</small></div>' : '');
       b.appendChild(th); b.appendChild(d);
       b.addEventListener('click', () => {
         this.draft[this.tab] = key;
@@ -71,7 +71,7 @@ const CU = {
 
   updateInfo() {
     const a = ARENA_CONFIG[this.draft.arena], s = skinOf(this.draft.skin);
-    $('custInfo').innerHTML = '<b>' + a.name + '</b> + <b>' + s.name + '</b><br>Jisim ' + s.mass.toFixed(2) + ' · Geseran ' + a.friction.toFixed(1);
+    $('custInfo').innerHTML = '<b>' + a.name + '</b> + <b>' + s.name + '</b><br>Mass ' + s.mass.toFixed(2) + ' · Friction ' + a.friction.toFixed(1);
   },
 
   drawThumb(c, key) {
